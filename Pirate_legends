@@ -284,7 +284,8 @@ Instance.new("UICorner", _G.DownBtn).CornerRadius = UDim.new(0, 6)
 _G.ToggleAimVisibleBtn = Instance.new("TextButton")
 _G.ToggleAimVisibleBtn.Size = UDim2.new(1, -20, 0, 45)
 _G.ToggleAimVisibleBtn.BackgroundColor3 = Color3.fromRGB(0, 128, 0)
-_G.ToggleAimVisibleBtn.Text = "🎯 Tâm Bắn: ON"
+_G.ToggleAimVisibleBtn.Text = "🎯 Tâm Bắn: OFF"
+_G.ToggleAimVisibleBtn.BackgroundColor3 = Color3.fromRGB(150, 40, 40)
 _G.ToggleAimVisibleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 _G.ToggleAimVisibleBtn.Font = Enum.Font.SourceSansBold
 _G.ToggleAimVisibleBtn.TextSize = 14
@@ -355,6 +356,7 @@ AimBtn.TextSize = 11
 AimBtn.ZIndex = 10 
 AimBtn.Active = true
 AimBtn.Parent = _G.MainGui
+AimBtn.Visible = false
 Instance.new("UICorner", AimBtn).CornerRadius = UDim.new(0, 42)
 
 local ToggleMenuBtn = Instance.new("TextButton")
@@ -370,6 +372,7 @@ ToggleMenuBtn.TextSize = 18
 ToggleMenuBtn.ZIndex = 11 
 ToggleMenuBtn.Active = true
 ToggleMenuBtn.Parent = _G.MainGui
+ToggleMenuBtn.Visible = false
 Instance.new("UICorner", ToggleMenuBtn).CornerRadius = UDim.new(0, 8)
 
 pcall(function()
