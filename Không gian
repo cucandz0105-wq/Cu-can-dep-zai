@@ -1371,9 +1371,8 @@ local function startFarm(btn)
             Api.leavePlanetAway(rocket, Api.getEarthPos())
             if not _G.AutoFarmUmbriel then break end
 
-                        if not isValidRocketModel(rocket) then
-                rocket = waitForFarmRocket(btn)
-                if not rocket or not _G.AutoFarmUmbriel then break end
+            if not isValidRocketModel(rocket) then
+                break
             end
 
             setFarmButtonVisual(btn, true, "Trạng thái: Đang bay tới Umbriel...")
