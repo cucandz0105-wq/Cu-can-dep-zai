@@ -319,44 +319,68 @@ function Api.invokeGetOut()
 end
 
 function Api.boardRocketAndWait2s(rocket)
-    if not isValidRocketModel(rocket) then return false end
-
-    while _G.AutoFarmUmbriel and isValidRocketModel(rocket) do
-        local seatedModel = Api.getSeatedModel()
-        if seatedModel then
-            if seatedModel ~= rocket and not seatedModel:IsDescendantOf(rocket) then
-                Api.invokeGetOut()
-                task.wait(0.25)
-            else
-                break
-            end
-        end
-
-        local char = LocalPlayer.Character
-        local hrp = char and char:FindFirstChild("HumanoidRootPart")
-        local targetPos = Api.getRocketHalfBackPos(rocket)
-        if hrp and targetPos then
-            hrp.AssemblyLinearVelocity = Vector3.zero
-            hrp.CFrame = CFrame.new(targetPos)
-        end
-        task.wait(0.15)
-    end
-
-    if not _G.AutoFarmUmbriel or not Api.isSeatedInRocket(rocket) then
+    if not isValidRocketModel(rocket) then
         return false
     end
 
-    task.wait(2)
-    return _G.AutoFarmUmbriel and Api.isSeatedInRocket(rocket)
-end
+    local stableTime = 0
+    local elapsed = 0
+    local maxWait = 12
 
-function Api.getEarthPos()
-    local planets = Workspace:FindFirstChild("Planets")
-    local earth = planets and planets:FindFirstChild("Earth")
-    if earth then
-        return earth:IsA("Model") and earth:GetPivot().Position or earth.Position
+    while _G.AutoFarmUmbriel
+        and isValidRocketModel(rocket)
+        and elapsed < maxWait do
+
+        local seatedModel = Api.getSeatedModel()
+
+        -- Đã ngồi đúng tàu: chờ xác nhận ổn định.
+        if seatedModel == rocket
+            or (seatedModel and seatedModel:IsDescendantOf(rocket)) then
+
+            stableTime += 0.15
+
+            if stableTime >= 1 then
+                task.wait(2)
+
+                return _G.AutoFarmUmbriel
+                    and isValidRocketModel(rocket)
+                    and Api.isSeatedInRocket(rocket)
+            end
+
+        else
+            stableTime = 0
+
+            -- Nếu đang ngồi nhầm tàu, chỉ yêu cầu thoát một lần.
+            if seatedModel then
+                Api.invokeGetOut()
+
+                local waitOut = 0
+
+                while _G.AutoFarmUmbriel
+                    and waitOut < 2
+                    and Api.getSeatedModel() do
+
+                    task.wait(0.1)
+                    waitOut += 0.1
+                end
+            else
+                -- Chỉ đưa nhân vật đến vị trí lên tàu khi đã đứng.
+                local char = LocalPlayer.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                local targetPos = Api.getRocketHalfBackPos(rocket)
+
+                if hrp and targetPos then
+                    hrp.AssemblyLinearVelocity = Vector3.zero
+                    hrp.CFrame = CFrame.new(targetPos)
+                end
+            end
+        end
+
+        task.wait(0.15)
+        elapsed += 0.15
     end
-    return nil
+
+    return false
 end
 
 function Api.getUmbrielModel()
