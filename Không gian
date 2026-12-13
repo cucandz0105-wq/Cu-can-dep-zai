@@ -1499,7 +1499,9 @@ local function startFarm(btn)
             task.wait(0.5)
         end
 
-        stopFarm()
+        if not _G.AutoFarmUmbriel then
+            stopFarm()
+        end
     end)
 end
 
