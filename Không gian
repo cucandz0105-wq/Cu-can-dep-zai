@@ -1000,17 +1000,6 @@ local function getShopObjAndSellerPos()
     return shop, nil
 end
 
-local function triggerSell(shop)
-    if not shop then return end
-    for _, desc in ipairs(shop:GetDescendants()) do
-        if desc:IsA("ClickDetector") and typeof(fireclickdetector) == "function" then
-            pcall(fireclickdetector, desc)
-        elseif desc:IsA("ProximityPrompt") and typeof(fireproximityprompt) == "function" then
-            pcall(fireproximityprompt, desc)
-        end
-    end
-end
-
 local function findNearestTargetMineral(preferredName)
     local mineralsFolder = Api.getMineralsFolder()
     if not mineralsFolder then return nil, nil end
@@ -1150,13 +1139,12 @@ local function forceGoToEarthShopAndSell(rocket)
             hrp.AssemblyLinearVelocity = Vector3.zero
             hrp.CFrame = CFrame.new(finalShopPos)
         end
-        triggerSell(shopObj)
         sellHold += 0.3
         task.wait(0.3)
     end
 
     if _G.AutoFarmUmbriel then
-    task.wait(4)
+    task.wait(0.5)
 
     if _G.AutoFarmUmbriel then
         Api.setCharNoclip(false)
