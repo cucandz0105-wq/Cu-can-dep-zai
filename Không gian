@@ -172,24 +172,6 @@ function Api.getClientRocket()
         end
     end
 
-    local nearestAny, minDistAny = nil, math.huge
-    for _, obj in ipairs(Workspace:GetDescendants()) do
-        if obj:IsA("Model") and (string.find(string.lower(obj.Name), "shuttle", 1, true) or string.find(string.lower(obj.Name), "rocket", 1, true)) then
-            if not (char and obj:IsDescendantOf(char)) and isClientRocketModel(obj) then
-                local dist = (obj:GetPivot().Position - origin).Magnitude
-                if dist < minDistAny then
-                    minDistAny = dist
-                    nearestAny = obj
-                end
-            end
-        end
-    end
-    if nearestAny then
-        _G.BoundRocketModel = nearestAny
-    end
-    return nearestAny
-end
-
 function Api.freezeRocketClient(rocket, noclip)
     if _G.RocketFreezeConn then
         _G.RocketFreezeConn:Disconnect()
