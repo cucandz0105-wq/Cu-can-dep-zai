@@ -1437,6 +1437,10 @@ local function startFarm(btn)
 
             if not _G.AutoFarmUmbriel then break end
 
+            if not isValidRocketModel(rocket) then
+                continue
+            end
+
             if count >= 4 then
                 turnOffSupportPart()
                 Api.setCharNoclip(false)
