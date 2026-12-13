@@ -1156,9 +1156,13 @@ local function forceGoToEarthShopAndSell(rocket)
     end
 
     if _G.AutoFarmUmbriel then
+    task.wait(4)
+
+    if _G.AutoFarmUmbriel then
         Api.setCharNoclip(false)
         resetCharacterAndWaitRespawn()
     end
+end
 end
 
 local function setFarmButtonVisual(btn, isOn, statusText)
