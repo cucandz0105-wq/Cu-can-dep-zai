@@ -1396,10 +1396,22 @@ local function startFarm(btn)
             end
 
             local count = 0
-            for idx = 1, 4 do
+                        for idx = 1, 4 do
                 if not _G.AutoFarmUmbriel then break end
-                setFarmButtonVisual(btn, true, string.format("Trạng thái: Đang đào quặng (%d/4)...", idx))
 
+                if not isValidRocketModel(rocket) then
+                    rocket = waitForFarmRocket(btn)
+
+                    if not rocket or not _G.AutoFarmUmbriel then
+                        break
+                    end
+
+                    -- Tàu mới chỉ được chọn tại Trái Đất.
+                    -- Không tiếp tục đào trong chuyến cũ.
+                    continue
+                end
+
+                setFarmButtonVisual(btn, true, string.format("Trạng thái: Đang đào quặng (%d/4)...", idx))
                 Api.keepOutOfRocketUntilReady(rocket, count)
 
                 local targetName = Api.TARGET_MINERAL_NAMES[idx]
@@ -1436,15 +1448,50 @@ local function startFarm(btn)
                 turnOffSupportPart()
                 Api.setCharNoclip(false)
                 setFarmButtonVisual(btn, true, "Trạng thái: Đủ 4 cục, đang về Trái Đất bán...")
-                if rocket and rocket.Parent then
+                                if not isValidRocketModel(rocket) then
+                    rocket = waitForFarmRocket(btn)
+                    if not rocket or not _G.AutoFarmUmbriel then break end
+                    continue
+                end
+
+                local boarded = false
+
+                for attempt = 1, 3 do
+                    if not _G.AutoFarmUmbriel then break end
+                    if not isValidRocketModel(rocket) then break end
+
                     if Api.boardRocketAndWait2s(rocket) then
-                        local umbrielModel = Api.getUmbrielModel()
-                        local umbrielPos = umbrielModel and (umbrielModel:IsA("Model") and umbrielModel:GetPivot().Position or umbrielModel.Position)
-                        Api.leavePlanetAway(rocket, umbrielPos)
+                        boarded = true
+                        break
                     end
+
+                    task.wait(1)
                 end
 
                 if not _G.AutoFarmUmbriel then break end
+
+                if not boarded then
+                    rocket = waitForFarmRocket(btn)
+                    if not rocket or not _G.AutoFarmUmbriel then break end
+                    continue
+                end
+
+                local umbrielModel = Api.getUmbrielModel()
+                local umbrielPos = umbrielModel
+                    and (umbrielModel:IsA("Model")
+                    and umbrielModel:GetPivot().Position
+                    or umbrielModel.Position)
+
+                Api.leavePlanetAway(rocket, umbrielPos)
+
+                if not _G.AutoFarmUmbriel then break end
+
+                if not isValidRocketModel(rocket) then
+                    rocket = waitForFarmRocket(btn)
+                    if not rocket or not _G.AutoFarmUmbriel then break end
+                    continue
+                end
+
                 forceGoToEarthShopAndSell(rocket)
                 if not _G.AutoFarmUmbriel then break end
             end
