@@ -111,6 +111,28 @@ local function isClientRocketModel(model)
     return true
 end
 
+local EARTH_POS = Vector3.new(-3298.27, 28.55, -1408.00)
+local EARTH_RADIUS = 50
+
+local function isPlayerAtEarth()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+
+    if not hrp then
+        return false
+    end
+
+    return (hrp.Position - EARTH_POS).Magnitude <= 500
+end
+
+local function isShipAllowed(ship)
+    if isPlayerAtEarth() then
+        return isShipAtEarth(ship)
+    end
+
+    return isValidRocketModel(ship)
+end
+
 function Api.getClientRocket()
     if _G.BoundRocketModel then
         if isValidRocketModel(_G.BoundRocketModel) then
