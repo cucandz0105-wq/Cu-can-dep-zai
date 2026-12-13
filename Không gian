@@ -1304,31 +1304,70 @@ local function startFarm(btn)
     _G.AutoFarmUmbriel = true
     setFarmButtonVisual(btn, true, "Trạng thái: Đang chạy Farm Umbriel...")
 
-    local rocket = Api.getClientRocket()
-    if not rocket then
-        stopFarm()
-        return
-    end
-
-    Api.freezeRocketClient(rocket, true)
-    Api.setCharNoclip(true)
+        local rocket = nil
 
     _G.UmbrielFarmTask = task.spawn(function()
-        while _G.AutoFarmUmbriel do
-            rocket = _G.BoundRocketModel
-            if rocket and rocket.Parent then
-                Api.freezeRocketClient(rocket, true)
+        rocket = waitForFarmRocket(btn)
+
+        if not rocket or not _G.AutoFarmUmbriel then
+            return
+        end
+
+        Api.freezeRocketClient(rocket, true)
+        Api.setCharNoclip(true)
+                while _G.AutoFarmUmbriel do
+            -- Luôn kiểm tra đúng con tàu đã khóa.
+            if not _G.BoundRocketModel
+                or not isValidRocketModel(_G.BoundRocketModel) then
+
+                rocket = waitForFarmRocket(btn)
+
+                if not rocket or not _G.AutoFarmUmbriel then
+                    break
+                end
+            else
+                rocket = _G.BoundRocketModel
             end
+
+            Api.freezeRocketClient(rocket, true)
 
             if not _G.AutoFarmUmbriel then break end
             Api.setCharNoclip(true)
             setFarmButtonVisual(btn, true, "Trạng thái: Đang lên tàu & rời hành tinh...")
 
-            if rocket and rocket.Parent then
-                if not Api.boardRocketAndWait2s(rocket) then break end
-                Api.leavePlanetAway(rocket, Api.getEarthPos())
-                if not _G.AutoFarmUmbriel then break end
+                        if not rocket or not isValidRocketModel(rocket) then
+                rocket = waitForFarmRocket(btn)
+                if not rocket or not _G.AutoFarmUmbriel then break end
             end
+
+            local boarded = false
+
+            for attempt = 1, 3 do
+                if not _G.AutoFarmUmbriel then break end
+
+                if not isValidRocketModel(rocket) then
+                    break
+                end
+
+                if Api.boardRocketAndWait2s(rocket) then
+                    boarded = true
+                    break
+                end
+
+                task.wait(1)
+            end
+
+            if not _G.AutoFarmUmbriel then break end
+
+            if not boarded then
+                -- Không đổi sang tàu khác; chờ phục hồi.
+                rocket = waitForFarmRocket(btn)
+                if not rocket or not _G.AutoFarmUmbriel then break end
+                continue
+            end
+
+            Api.leavePlanetAway(rocket, Api.getEarthPos())
+            if not _G.AutoFarmUmbriel then break end
 
             setFarmButtonVisual(btn, true, "Trạng thái: Đang bay tới Umbriel...")
             local umbrielDest = Api.getUmbrielTargetPos()
