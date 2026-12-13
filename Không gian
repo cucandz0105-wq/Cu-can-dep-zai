@@ -1467,11 +1467,14 @@ local function startFarm(btn)
 
                 if not _G.AutoFarmUmbriel then break end
 
-                if not boarded then
-                    rocket = waitForFarmRocket(btn)
-                    if not rocket or not _G.AutoFarmUmbriel then break end
-                    continue
-                end
+if not boarded then
+    if not isPlayerAtEarth() then
+        resetCharacterAndWaitRespawn()
+    end
+
+    if not _G.AutoFarmUmbriel then break end
+    continue
+end
 
                 local umbrielModel = Api.getUmbrielModel()
                 local umbrielPos = umbrielModel
