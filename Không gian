@@ -125,52 +125,78 @@ local function isPlayerAtEarth()
     return (hrp.Position - EARTH_POS).Magnitude <= 500
 end
 
-local function isShipAllowed(ship)
-    if isPlayerAtEarth() then
-        return isShipAtEarth(ship)
+local function isShipAtEarth(ship)
+    if not ship or not ship:IsA("Model") or not ship.Parent then
+        return false
     end
 
-    return isValidRocketModel(ship)
+    return (ship:GetPivot().Position - EARTH_POS).Magnitude <= EARTH_RADIUS
 end
 
 function Api.getClientRocket()
+    local atEarth = isPlayerAtEarth()
+
+    -- Đã có tàu được khóa thì chỉ dùng đúng tàu đó.
     if _G.BoundRocketModel then
         if isValidRocketModel(_G.BoundRocketModel) then
             return _G.BoundRocketModel
         end
+
+        -- Mất tàu khi đang ngoài Trái Đất: không tìm tàu khác.
+        if not atEarth then
+            return nil
+        end
+
+        -- Chỉ xóa liên kết cũ khi đã trở về Trái Đất.
+        _G.BoundRocketModel = nil
+    end
+
+    -- Không được chọn tàu mới khi đang ở ngoài Trái Đất.
+    if not atEarth then
         return nil
     end
 
     local char = LocalPlayer.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local origin = hrp and hrp.Position or Workspace.CurrentCamera.CFrame.Position
+    local origin = hrp and hrp.Position or EARTH_POS
 
+    -- Ưu tiên tàu người chơi đang ngồi, nếu nó ở gần Trái Đất.
     local hum = char and char:FindFirstChildWhichIsA("Humanoid")
     if hum and hum.SeatPart then
         local seatModel = hum.SeatPart:FindFirstAncestorOfClass("Model")
-        if isClientRocketModel(seatModel) then
+
+        if isClientRocketModel(seatModel) and isShipAtEarth(seatModel) then
             _G.BoundRocketModel = seatModel
             return seatModel
         end
     end
 
+    -- Nếu chưa ngồi tàu thì tìm tàu gần nhất ở Trái Đất.
     local rocketsFolder = Workspace:FindFirstChild("Rockets")
+
     if rocketsFolder then
-        local nearest, minDist = nil, math.huge
+        local nearest = nil
+        local minDist = math.huge
+
         for _, rocket in ipairs(rocketsFolder:GetChildren()) do
-            if isClientRocketModel(rocket) then
+            if isClientRocketModel(rocket) and isShipAtEarth(rocket) then
                 local dist = (rocket:GetPivot().Position - origin).Magnitude
+
                 if dist < minDist then
                     minDist = dist
                     nearest = rocket
                 end
             end
         end
+
         if nearest then
             _G.BoundRocketModel = nearest
             return nearest
         end
     end
+
+    return nil
+end
 
 function Api.freezeRocketClient(rocket, noclip)
     if _G.RocketFreezeConn then
