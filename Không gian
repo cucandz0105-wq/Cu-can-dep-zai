@@ -869,16 +869,16 @@ local function isProtectedGui(obj)
 end
 
 local function hidePopupObject(obj)
-    if not _G.AutoFarmUmbriel or isProtectedGui(obj) then return end
+    if not _G.AutoFarmUmbriel or isProtectedGui(obj) then
+        return
+    end
 
-    if obj:IsA("ScreenGui") then
-        if obj.Name == "DialogGui" then
-            obj.Enabled = false
-        elseif not obj:FindFirstChildWhichIsA("TextBox", true) then
-            obj.Enabled = false
-        end
-    elseif obj:IsA("Frame") or obj:IsA("CanvasGroup") or obj:IsA("ImageLabel") then
+    if obj:IsA("Frame")
+        or obj:IsA("CanvasGroup")
+        or obj:IsA("ImageLabel") then
+
         local n = string.lower(obj.Name)
+
         if string.find(n, "notify", 1, true)
             or string.find(n, "notif", 1, true)
             or string.find(n, "popup", 1, true)
@@ -892,10 +892,13 @@ local function hidePopupObject(obj)
         then
             obj.Visible = false
         end
+
     elseif obj:IsA("TextLabel") then
         local t = string.lower(tostring(obj.Text))
+
         if string.find(t, "bạn đã bán", 1, true) then
             local frame = obj:FindFirstAncestorWhichIsA("Frame")
+
             if frame and not isProtectedGui(frame) then
                 frame.Visible = false
             end
