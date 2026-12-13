@@ -1398,19 +1398,11 @@ local function startFarm(btn)
 
             local count = 0
                         for idx = 1, 4 do
-                if not _G.AutoFarmUmbriel then break end
+    if not _G.AutoFarmUmbriel then break end
 
-                if not isValidRocketModel(rocket) then
-                    rocket = waitForFarmRocket(btn)
-
-                    if not rocket or not _G.AutoFarmUmbriel then
-                        break
-                    end
-
-                    -- Tàu mới chỉ được chọn tại Trái Đất.
-                    -- Không tiếp tục đào trong chuyến cũ.
-                    continue
-                end
+    if not isValidRocketModel(rocket) then
+        break
+    end
 
                 setFarmButtonVisual(btn, true, string.format("Trạng thái: Đang đào quặng (%d/4)...", idx))
                 Api.keepOutOfRocketUntilReady(rocket, count)
