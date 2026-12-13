@@ -1307,9 +1307,11 @@ local function startFarm(btn)
         local rocket = nil
 
     _G.UmbrielFarmTask = task.spawn(function()
-        rocket = waitForFarmRocket(btn)
+        while _G.AutoFarmUmbriel and not rocket do
+            rocket = waitForFarmRocket(btn)
+        end
 
-        if not rocket or not _G.AutoFarmUmbriel then
+        if not _G.AutoFarmUmbriel then
             return
         end
 
