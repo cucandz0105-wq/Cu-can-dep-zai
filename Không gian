@@ -199,11 +199,11 @@ function Api.getClientRocket()
 end
 
 function Api.freezeRocketClient(rocket, noclip)
-    if _G.RocketFreezeConn then
-        _G.RocketFreezeConn:Disconnect()
-        _G.RocketFreezeConn = nil
-    end
-    if not isValidRocketModel(rocket) then return end
+    if frozenRocket then
+    Api.unfreezeRocketClient()
+end
+
+if not isValidRocketModel(rocket) then return end
 
     frozenRocket = rocket
     _G.FrozenRocketModel = rocket
