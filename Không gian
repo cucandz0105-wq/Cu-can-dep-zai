@@ -340,12 +340,17 @@ function Api.boardRocketAndWait2s(rocket)
             stableTime += 0.15
 
             if stableTime >= 1 then
-                task.wait(2)
+task.wait(2)
 
-                return _G.AutoFarmUmbriel
-                    and isValidRocketModel(rocket)
-                    and Api.isSeatedInRocket(rocket)
-            end
+return _G.AutoFarmUmbriel
+    and isValidRocketModel(rocket)
+    and (
+        Api.isSeatedInRocket(rocket)
+        or (
+            Api.getSeatedModel()
+            and Api.getSeatedModel():IsDescendantOf(rocket)
+        )
+    )
 
         else
             stableTime = 0
