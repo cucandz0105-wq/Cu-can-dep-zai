@@ -1198,6 +1198,94 @@ local function setFarmButtonVisual(btn, isOn, statusText)
     end
 end
 
+local function waitForFarmRocket(btn)
+    while _G.AutoFarmUmbriel do
+
+        -- Chỉ tìm tàu mới khi người chơi đang ở Trái Đất.
+        if isPlayerAtEarth() then
+            if _G.BoundRocketModel and not isValidRocketModel(_G.BoundRocketModel) then
+                _G.BoundRocketModel = nil
+            end
+
+            local rocket = Api.getClientRocket()
+
+            if rocket then
+                return rocket
+            end
+
+            setFarmButtonVisual(
+                btn,
+                true,
+                "Trạng thái: Đang chờ tàu tại Trái Đất..."
+            )
+
+            task.wait(1)
+
+        else
+            -- Đang ngoài Trái Đất mà mất tàu: chờ 3 giây.
+            setFarmButtonVisual(
+                btn,
+                true,
+                "Trạng thái: Mất tàu! Đang chờ khôi phục..."
+            )
+
+            local waitTime = 0
+
+            while _G.AutoFarmUmbriel
+                and not isPlayerAtEarth()
+                and waitTime < 3 do
+
+                if _G.BoundRocketModel
+                    and isValidRocketModel(_G.BoundRocketModel) then
+                    return _G.BoundRocketModel
+                end
+
+                task.wait(0.25)
+                waitTime += 0.25
+            end
+
+            if not _G.AutoFarmUmbriel then
+                return nil
+            end
+
+            -- Vẫn chưa có tàu và vẫn ở ngoài không gian: hồi sinh.
+            if not isPlayerAtEarth()
+                and (not _G.BoundRocketModel
+                or not isValidRocketModel(_G.BoundRocketModel)) then
+
+                setFarmButtonVisual(
+                    btn,
+                    true,
+                    "Trạng thái: Đang trở về Trái Đất..."
+                )
+
+                resetCharacterAndWaitRespawn()
+
+                if not _G.AutoFarmUmbriel then
+                    return nil
+                end
+
+                -- Chỉ bỏ liên kết tàu cũ sau khi đã về Trái Đất.
+                local earthWait = 0
+
+                while _G.AutoFarmUmbriel
+                    and not isPlayerAtEarth()
+                    and earthWait < 10 do
+
+                    task.wait(0.25)
+                    earthWait += 0.25
+                end
+
+                if isPlayerAtEarth() then
+                    _G.BoundRocketModel = nil
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
 local function stopFarm()
     _G.AutoFarmUmbriel = false
     _G.BoundRocketModel = nil
