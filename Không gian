@@ -1024,7 +1024,7 @@ _G.HidePopupConn = PlayerGui.DescendantAdded:Connect(function(desc)
     end)
 end)
 
-_G.HidePopupTask = task.spawn(function()
+--[[ _G.HidePopupTask = task.spawn(function()
     while true do
         if _G.AutoFarmUmbriel then
             for _, desc in ipairs(PlayerGui:GetDescendants()) do
@@ -1033,7 +1033,7 @@ _G.HidePopupTask = task.spawn(function()
         end
         task.wait(0.6)
     end
-end)
+end) ]]
 
 local supportPart = nil
 local function turnOffSupportPart()
