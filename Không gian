@@ -1018,12 +1018,61 @@ if obj:IsA("ScreenGui") and obj.Name == "DialogNPCGui" then
     end
 end
 
-_G.HidePopupConn = PlayerGui.DescendantAdded:Connect(function(desc)
-    if desc:IsA("ScreenGui") and desc.Name == "DialogNPCGui" then
-        task.defer(function()
-            hidePopupObject(desc)
-        end)
+local watchedTextLabels = {}
+local watchedDialogGuis = {}
+
+local function watchTextLabel(obj)
+    if not obj:IsA("TextLabel") or watchedTextLabels[obj] then
+        return
     end
+
+    watchedTextLabels[obj] = true
+
+    obj:GetPropertyChangedSignal("Text"):Connect(function()
+        if _G.AutoFarmUmbriel then
+            hidePopupObject(obj)
+        end
+    end)
+end
+
+local function watchDialogGui(gui)
+    if not gui:IsA("ScreenGui")
+        or gui.Name ~= "DialogNPCGui"
+        or watchedDialogGuis[gui] then
+        return
+    end
+
+    watchedDialogGuis[gui] = true
+
+    gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+        if _G.AutoFarmUmbriel and gui.Enabled then
+            gui.Enabled = false
+        end
+    end)
+
+    if _G.AutoFarmUmbriel then
+        gui.Enabled = false
+    end
+end
+
+for _, obj in ipairs(PlayerGui:GetDescendants()) do
+    watchTextLabel(obj)
+
+    if obj:IsA("ScreenGui") then
+        watchDialogGui(obj)
+    end
+end
+
+_G.HidePopupConn = PlayerGui.DescendantAdded:Connect(function(desc)
+    task.defer(function()
+        watchTextLabel(desc)
+
+        if desc:IsA("ScreenGui") then
+            watchDialogGui(desc)
+        end
+
+        hidePopupObject(desc)
+    end)
 end)
 
 -- Kiểm tra DialogNPCGui đã tồn tại từ trước
