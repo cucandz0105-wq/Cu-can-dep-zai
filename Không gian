@@ -342,17 +342,33 @@ function Api.boardRocketAndWait2s(rocket)
             local distance = (seatedPos - spawnPos).Magnitude
 
             if distance > 50 then
-                Api.invokeGetOut()
+    Api.invokeGetOut()
 
-                repeat
-                    task.wait(0.1)
-                    seatedModel = Api.getSeatedModel()
-                until not _G.AutoFarmUmbriel or not seatedModel
+    repeat
+        task.wait(0.1)
+        seatedModel = Api.getSeatedModel()
+    until not _G.AutoFarmUmbriel or not seatedModel
 
-                if not _G.AutoFarmUmbriel then
-                    return false
-                end
-                   task.wait(3.5)
+    if not _G.AutoFarmUmbriel then
+        return false
+    end
+
+    -- Chờ 3 giây rồi reset nhân vật
+    task.wait(3)
+
+    if not _G.AutoFarmUmbriel then
+        return false
+    end
+
+    local newChar = resetCharacterAndWaitRespawn()
+
+    if not newChar or not _G.AutoFarmUmbriel then
+        return false
+    end
+
+    -- Chờ nhân vật hồi sinh ổn định
+    task.wait(1)
+
             else
                 task.wait(1.0)
                 continue
@@ -1240,7 +1256,7 @@ local function flyCharTo(targetPos, ignoreRocketGuard, rocket, count, useUndergr
     end
 end
 
-local function resetCharacterAndWaitRespawn()
+resetCharacterAndWaitRespawn = function()
     turnOffSupportPart()
     local oldChar = LocalPlayer.Character
     if oldChar then
