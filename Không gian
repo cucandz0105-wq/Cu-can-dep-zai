@@ -1469,6 +1469,9 @@ if not arrived then
     continue
 end
 
+task.wait(2)
+if not _G.AutoFarmUmbriel then break end
+
 Api.getOutOfRocket(umbrielDest)
 
             local count = 0
