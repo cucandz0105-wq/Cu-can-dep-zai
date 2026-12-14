@@ -1588,11 +1588,8 @@ local function forceGoToCrateSellZone(rocket, crateName)
         return false
     end
 
-    -- Buoc 1: Dua tau ve gan Earth truoc
-    local earthPos = Api.getEarthPos()
-    if not earthPos then
-        return false
-    end
+    -- Buoc 1: Dua tau ve gan Earth
+    local earthPos = Api.getEarthPos() or EARTH_POS
 
     local arrived = Api.tpRocketAndCharTo(
         rocket,
@@ -1601,8 +1598,8 @@ local function forceGoToCrateSellZone(rocket, crateName)
 
     if not arrived then
         task.wait(1)
-        earthPos = Api.getEarthPos()
-        if not earthPos then return false end
+
+        earthPos = Api.getEarthPos() or EARTH_POS
 
         arrived = Api.tpRocketAndCharTo(
             rocket,
@@ -1652,7 +1649,9 @@ local function forceGoToCrateSellZone(rocket, crateName)
     end
 
     task.wait(2)
-    if not _G.AutoFarmUmbriel then return false end
+    if not _G.AutoFarmUmbriel then
+        return false
+    end
 
     -- Buoc 4: Xuong tau va di vao vung ban
     if Api.isSeatedInRocket(nil) then
