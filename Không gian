@@ -326,6 +326,9 @@ function Api.boardRocketAndWait2s(rocket)
 if seatedModel then
     if seatedModel == rocket or seatedModel:IsDescendantOf(rocket) then
         break
+    elseif Api.isPlayerAtEarth() then
+        Api.invokeGetOut()
+        task.wait(0.25)
     end
 end
 
