@@ -352,6 +352,7 @@ function Api.boardRocketAndWait2s(rocket)
                 if not _G.AutoFarmUmbriel then
                     return false
                 end
+                   task.wait(2)
             else
                 task.wait(1.0)
                 continue
