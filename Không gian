@@ -350,6 +350,64 @@ function Api.boardRocketAndWait2s(rocket)
     return _G.AutoFarmUmbriel and Api.isSeatedInRocket(rocket)
 end
 
+function Api.boardRocketForReturn(rocket)
+    if not isValidRocketModel(rocket) then
+        return false
+    end
+
+    local startTime = os.clock()
+    local requestedGetOut = false
+    local stableTime = 0
+
+    while _G.AutoFarmUmbriel
+        and isValidRocketModel(rocket)
+        and os.clock() - startTime < 12 do
+
+        local seatedModel = Api.getSeatedModel()
+
+        if seatedModel then
+            if seatedModel == rocket
+                or seatedModel:IsDescendantOf(rocket) then
+
+                stableTime += 0.15
+
+                if stableTime >= 0.6 then
+                    task.wait(1)
+
+                    return _G.AutoFarmUmbriel
+                        and isValidRocketModel(rocket)
+                        and Api.isSeatedInRocket(rocket)
+                end
+            else
+                stableTime = 0
+
+                -- Chỉ yêu cầu rời tàu khác một lần
+                if not requestedGetOut then
+                    Api.invokeGetOut()
+                    requestedGetOut = true
+                end
+            end
+        else
+            requestedGetOut = false
+            stableTime = 0
+
+            -- Chỉ đưa nhân vật đến vị trí lên tàu khi đã rời ghế
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local targetPos = Api.getRocketHalfBackPos(rocket)
+
+            if hrp and targetPos then
+                hrp.AssemblyLinearVelocity = Vector3.zero
+                hrp.CFrame = CFrame.new(targetPos)
+            end
+        end
+
+        task.wait(0.15)
+    end
+
+    return false
+end
+
 function Api.getEarthPos()
     local planets = Workspace:FindFirstChild("Planets")
     local earth = planets and planets:FindFirstChild("Earth")
@@ -1457,7 +1515,7 @@ local function startFarm(btn)
                     if not _G.AutoFarmUmbriel then break end
                     if not isValidRocketModel(rocket) then break end
 
-                    if Api.boardRocketAndWait2s(rocket) then
+                    if Api.boardRocketForReturn(rocket) then
                         boarded = true
                         break
                     end
