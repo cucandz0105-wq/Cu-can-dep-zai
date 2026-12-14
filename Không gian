@@ -1754,9 +1754,9 @@ local function runCrateFarm(btn, rocket)
             continue
         end
 
-        -- Crate Farm đã xác nhận ngồi đúng tàu; không dùng leavePlanetAway ở đây
-        -- vì hàm đó đẩy tàu ra xa crate thêm 700 studs, không đưa tàu về Earth.
-        -- forceGoToCrateSellZone sẽ đưa tàu thẳng đến điểm đỗ cạnh SellZoneTouch.
+                -- Rời khu vực crate trước khi quay về Earth.
+        Api.leavePlanetAway(rocket, cratePos)
+        if not _G.AutoFarmUmbriel then break end
         if not isValidRocketModel(rocket) then
             rocket = waitForFarmRocket(btn)
             if not rocket or not _G.AutoFarmUmbriel then break end
