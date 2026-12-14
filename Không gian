@@ -323,14 +323,11 @@ function Api.boardRocketAndWait2s(rocket)
 
     while _G.AutoFarmUmbriel and isValidRocketModel(rocket) do
         local seatedModel = Api.getSeatedModel()
-        if seatedModel then
-            if seatedModel ~= rocket and not seatedModel:IsDescendantOf(rocket) then
-                Api.invokeGetOut()
-                task.wait(0.25)
-            else
-                break
-            end
-        end
+if seatedModel then
+    if seatedModel == rocket or seatedModel:IsDescendantOf(rocket) then
+        break
+    end
+end
 
         local char = LocalPlayer.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
