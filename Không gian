@@ -1440,19 +1440,36 @@ local function startFarm(btn)
                 continue
             end
 
-            Api.tpRocketAndCharTo(rocket, umbrielDest)
-            task.wait(4)
-            if not _G.AutoFarmUmbriel then break end
+         Api.tpRocketAndCharTo(rocket, umbrielDest)
 
-                        if not isValidRocketModel(rocket) then
-                rocket = waitForFarmRocket(btn)
-                if not rocket or not _G.AutoFarmUmbriel then break end
-                continue
-            end
+if not _G.AutoFarmUmbriel then break end
 
-            if Api.hasArrivedAtUmbriel(umbrielDest) then
-                Api.getOutOfRocket(umbrielDest)
-            end
+local arrived = false
+
+for attempt = 1, 40 do
+    if not _G.AutoFarmUmbriel then break end
+
+    if not isValidRocketModel(rocket) then
+        break
+    end
+
+    if Api.hasArrivedAtUmbriel(umbrielDest) then
+        arrived = true
+        break
+    end
+
+    task.wait(0.25)
+end
+
+if not _G.AutoFarmUmbriel then break end
+
+if not arrived then
+    setFarmButtonVisual(btn, true, "Trạng thái: Chưa đến Umbriel, đang thử lại...")
+    task.wait(1)
+    continue
+end
+
+Api.getOutOfRocket(umbrielDest)
 
             local count = 0
                         for idx = 1, 4 do
