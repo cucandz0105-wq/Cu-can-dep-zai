@@ -1019,21 +1019,19 @@ if obj:IsA("ScreenGui") and obj.Name == "DialogNPCGui" then
 end
 
 _G.HidePopupConn = PlayerGui.DescendantAdded:Connect(function(desc)
-    task.defer(function()
-        hidePopupObject(desc)
-    end)
+    if desc:IsA("ScreenGui") and desc.Name == "DialogNPCGui" then
+        task.defer(function()
+            hidePopupObject(desc)
+        end)
+    end
 end)
 
---[[ _G.HidePopupTask = task.spawn(function()
-    while true do
-        if _G.AutoFarmUmbriel then
-            for _, desc in ipairs(PlayerGui:GetDescendants()) do
-                hidePopupObject(desc)
-            end
-        end
-        task.wait(0.6)
-    end
-end) ]]
+-- Kiểm tra DialogNPCGui đã tồn tại từ trước
+local dialogGui = PlayerGui:FindFirstChild("DialogNPCGui")
+
+if dialogGui then
+    hidePopupObject(dialogGui)
+end
 
 local supportPart = nil
 local function turnOffSupportPart()
