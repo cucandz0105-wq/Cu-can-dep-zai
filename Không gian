@@ -1584,23 +1584,77 @@ local function getSelectedCrateNames()
 end
 
 local function forceGoToCrateSellZone(rocket, crateName)
-    local shopCrates = Workspace:FindFirstChild("Planets")
-        and Workspace.Planets:FindFirstChild("Earth")
-        and Workspace.Planets.Earth:FindFirstChild("Buildings")
-        and Workspace.Planets.Earth.Buildings:FindFirstChild("ShopCrates")
-    local sellZone = shopCrates and shopCrates:FindFirstChild("SellZoneTouch")
-    if not sellZone or not sellZone:IsA("BasePart") then
-        setFarmButtonVisual(FarmToggleButton, true, "Lỗi: Không tìm thấy SellZoneTouch.")
+    if not isValidRocketModel(rocket) then
         return false
     end
 
-    local dockPos = sellZone.Position + Vector3.new(28, 12, 28)
-    if isValidRocketModel(rocket) then
-        Api.tpRocketAndCharTo(rocket, dockPos)
+    -- Buoc 1: Dua tau ve gan Earth truoc
+    local earthPos = Api.getEarthPos()
+    if not earthPos then
+        return false
     end
+
+    local arrived = Api.tpRocketAndCharTo(
+        rocket,
+        earthPos + Vector3.new(0, 80, 0)
+    )
+
+    if not arrived then
+        task.wait(1)
+        earthPos = Api.getEarthPos()
+        if not earthPos then return false end
+
+        arrived = Api.tpRocketAndCharTo(
+            rocket,
+            earthPos + Vector3.new(0, 80, 0)
+        )
+    end
+
+    if not arrived or not _G.AutoFarmUmbriel then
+        return false
+    end
+
+    -- Buoc 2: Cho ShopCrates duoc Streaming vao client
+    local sellZone = nil
+    local elapsed = 0
+
+    while _G.AutoFarmUmbriel and elapsed < 20 do
+        local planets = Workspace:FindFirstChild("Planets")
+        local earth = planets and planets:FindFirstChild("Earth")
+        local buildings = earth and earth:FindFirstChild("Buildings")
+        local shopCrates = buildings and buildings:FindFirstChild("ShopCrates")
+        local candidate = shopCrates and shopCrates:FindFirstChild("SellZoneTouch")
+
+        if candidate and candidate:IsA("BasePart") then
+            sellZone = candidate
+            break
+        end
+
+        setFarmButtonVisual(
+            FarmToggleButton,
+            true,
+            "Dang cho khu ban crate tai Earth tai..."
+        )
+
+        task.wait(0.5)
+        elapsed += 0.5
+    end
+
+    if not _G.AutoFarmUmbriel or not sellZone then
+        return false
+    end
+
+    -- Buoc 3: Dua tau den gan SellZoneTouch
+    local dockPos = sellZone.Position + Vector3.new(28, 12, 28)
+
+    if not Api.tpRocketAndCharTo(rocket, dockPos) then
+        return false
+    end
+
     task.wait(2)
     if not _G.AutoFarmUmbriel then return false end
 
+    -- Buoc 4: Xuong tau va di vao vung ban
     if Api.isSeatedInRocket(nil) then
         Api.invokeGetOut()
         task.wait(0.35)
@@ -1609,7 +1663,9 @@ local function forceGoToCrateSellZone(rocket, crateName)
     Api.setCharNoclip(true)
     flyCharTo(sellZone.Position, true, rocket, 0, false)
 
-    local elapsed = 0
+    -- Buoc 5: Cho xac nhan crate da duoc ban
+    elapsed = 0
+
     while _G.AutoFarmUmbriel and elapsed < 12 do
         if not getOwnedCrateTool(crateName) then
             Api.setCharNoclip(false)
@@ -1618,10 +1674,12 @@ local function forceGoToCrateSellZone(rocket, crateName)
 
         local char = LocalPlayer.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
+
         if hrp then
             hrp.AssemblyLinearVelocity = Vector3.zero
             hrp.CFrame = CFrame.new(sellZone.Position)
         end
+
         task.wait(0.25)
         elapsed += 0.25
     end
