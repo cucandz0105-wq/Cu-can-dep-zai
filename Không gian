@@ -990,12 +990,8 @@ end
 local function hidePopupObject(obj)
     if not _G.AutoFarmUmbriel or isProtectedGui(obj) then return end
 
-    if obj:IsA("ScreenGui") then
-        if obj.Name == "DialogGui" then
-            obj.Enabled = false
-        elseif not obj:FindFirstChildWhichIsA("TextBox", true) then
-            obj.Enabled = false
-        end
+if obj:IsA("ScreenGui") and obj.Name == "DialogNPCGui" then
+    obj.Enabled = false
     elseif obj:IsA("Frame") or obj:IsA("CanvasGroup") or obj:IsA("ImageLabel") then
         local n = string.lower(obj.Name)
         if string.find(n, "notify", 1, true)
