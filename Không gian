@@ -444,22 +444,25 @@ function Api.getMineralPos(obj)
 end
 
 function Api.tpRocketAndCharTo(rocket, destPos)
-    if not destPos then return false end
+    if not destPos or not isValidRocketModel(rocket) then
+        return false
+    end
+
     for _ = 1, 5 do
-        if isValidRocketModel(rocket) then
-            rocket:PivotTo(CFrame.new(destPos))
+        if not isValidRocketModel(rocket) then
+            return false
         end
-        if not Api.isSeatedInRocket(rocket) then
-            local char = LocalPlayer.Character
-            local hrp = char and char:FindFirstChild("HumanoidRootPart")
-            if hrp then
-                hrp.AssemblyLinearVelocity = Vector3.zero
-                hrp.CFrame = CFrame.new(destPos + Vector3.new(0, 4, 0))
-            end
-        end
+
+        rocket:PivotTo(CFrame.new(destPos))
         RunService.Heartbeat:Wait()
     end
-    return true
+
+    if not isValidRocketModel(rocket) then
+        return false
+    end
+
+    local rocketPos = rocket:GetPivot().Position
+    return (rocketPos - destPos).Magnitude <= 120
 end
 
 function Api.leavePlanetAway(rocket, planetPos)
