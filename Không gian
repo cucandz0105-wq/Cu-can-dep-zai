@@ -149,6 +149,7 @@ function Api.getClientRocket()
 
         -- Chỉ xóa liên kết cũ khi đã trở về Trái Đất.
         _G.BoundRocketModel = nil
+        _G.BoundRocketSpawnPos = nil
     end
 
     -- Không được chọn tàu mới khi đang ở ngoài Trái Đất.
@@ -166,9 +167,10 @@ function Api.getClientRocket()
         local seatModel = hum.SeatPart:FindFirstAncestorOfClass("Model")
 
         if isClientRocketModel(seatModel) and isShipAtEarth(seatModel) then
-            _G.BoundRocketModel = seatModel
-            return seatModel
-        end
+    _G.BoundRocketModel = seatModel
+    _G.BoundRocketSpawnPos = seatModel:GetPivot().Position
+    return seatModel
+end
     end
 
     -- Nếu chưa ngồi tàu thì tìm tàu gần nhất ở Trái Đất.
@@ -190,9 +192,10 @@ function Api.getClientRocket()
         end
 
         if nearest then
-            _G.BoundRocketModel = nearest
-            return nearest
-        end
+    _G.BoundRocketModel = nearest
+    _G.BoundRocketSpawnPos = nearest:GetPivot().Position
+    return nearest
+end
     end
 
     return nil
@@ -321,20 +324,34 @@ end
 function Api.boardRocketAndWait2s(rocket)
     if not isValidRocketModel(rocket) then return false end
 
+    local spawnPos = _G.BoundRocketSpawnPos
+    if not spawnPos then
+        warn("Missing bound rocket spawn position")
+        return false
+    end
+
     while _G.AutoFarmUmbriel and isValidRocketModel(rocket) do
         local seatedModel = Api.getSeatedModel()
 
         if seatedModel then
             if seatedModel == rocket or seatedModel:IsDescendantOf(rocket) then
                 break
-            elseif isShipAtEarth(seatedModel) then
+            end
+
+            local seatedPos = seatedModel:GetPivot().Position
+            local distance = (seatedPos - spawnPos).Magnitude
+
+            if distance > 50 then
                 Api.invokeGetOut()
 
-                -- Chờ rời ghế hoàn toàn
                 repeat
                     task.wait(0.1)
                     seatedModel = Api.getSeatedModel()
                 until not _G.AutoFarmUmbriel or not seatedModel
+
+                if not _G.AutoFarmUmbriel then
+                    return false
+                end
             else
                 task.wait(0.15)
                 continue
