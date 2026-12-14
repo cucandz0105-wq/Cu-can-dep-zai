@@ -353,7 +353,7 @@ function Api.boardRocketAndWait2s(rocket)
                     return false
                 end
             else
-                task.wait(0.5)
+                task.wait(1.0)
                 continue
             end
         end
@@ -367,7 +367,7 @@ function Api.boardRocketAndWait2s(rocket)
             hrp.CFrame = CFrame.new(targetPos)
         end
 
-        task.wait(0.15)
+        task.wait(1.0)
     end
 
     if not _G.AutoFarmUmbriel or not Api.isSeatedInRocket(rocket) then
