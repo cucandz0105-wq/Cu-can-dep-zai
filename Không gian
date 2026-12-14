@@ -323,22 +323,33 @@ function Api.boardRocketAndWait2s(rocket)
 
     while _G.AutoFarmUmbriel and isValidRocketModel(rocket) do
         local seatedModel = Api.getSeatedModel()
-if seatedModel then
-    if seatedModel == rocket or seatedModel:IsDescendantOf(rocket) then
-        break
-    elseif isShipAtEarth(seatedModel) then
-        Api.invokeGetOut()
-        task.wait(0.25)
-    end
-end
+
+        if seatedModel then
+            if seatedModel == rocket or seatedModel:IsDescendantOf(rocket) then
+                break
+            elseif isShipAtEarth(seatedModel) then
+                Api.invokeGetOut()
+
+                -- Chờ rời ghế hoàn toàn
+                repeat
+                    task.wait(0.1)
+                    seatedModel = Api.getSeatedModel()
+                until not _G.AutoFarmUmbriel or not seatedModel
+            else
+                task.wait(0.15)
+                continue
+            end
+        end
 
         local char = LocalPlayer.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
         local targetPos = Api.getRocketHalfBackPos(rocket)
+
         if hrp and targetPos then
             hrp.AssemblyLinearVelocity = Vector3.zero
             hrp.CFrame = CFrame.new(targetPos)
         end
+
         task.wait(0.15)
     end
 
