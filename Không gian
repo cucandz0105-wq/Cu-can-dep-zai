@@ -1434,6 +1434,12 @@ end
 local function startFarm(btn)
     stopFarm()
     _G.AutoFarmUmbriel = true
+local dialogGui = PlayerGui:FindFirstChild("DialogNPCGui")
+if dialogGui then
+    watchDialogGui(dialogGui)
+    dialogGui.Enabled = false
+end
+
     setFarmButtonVisual(btn, true, "Trạng thái: Đang chạy Farm Umbriel...")
 
         local rocket = nil
