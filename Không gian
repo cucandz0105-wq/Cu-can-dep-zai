@@ -353,7 +353,7 @@ function Api.boardRocketAndWait2s(rocket)
                     return false
                 end
             else
-                task.wait(0.15)
+                task.wait(0.5)
                 continue
             end
         end
