@@ -1831,12 +1831,17 @@ local function runCrateFarm(btn, rocket)
         end
         if not _G.AutoFarmUmbriel then break end
 
-        if sold then
-            setFarmButtonVisual(btn, true, "Đã bán " .. crateName .. ". Chuẩn bị chuyến tiếp theo...")
-            task.wait(0.5)
-            resetCharacterAndWaitRespawn()
-            if not _G.AutoFarmUmbriel then break end
-        end
+if sold then
+    setFarmButtonVisual(btn, true, "Đã bán " .. crateName .. ". Đang reset...")
+    resetCharacterAndWaitRespawn()
+
+    if not _G.AutoFarmUmbriel then break end
+
+    setFarmButtonVisual(btn, true, "Đã reset. Đang chờ 5 giây...")
+    task.wait(5)
+
+    if not _G.AutoFarmUmbriel then break end
+end
     end
 end
 
