@@ -1423,6 +1423,85 @@ local function setFarmButtonVisual(btn, isOn, statusText)
     end
 end
 
+-- =========================================================
+-- SWITCH TO NEW EARTH ROCKET AFTER SELL + FARM RESET
+-- =========================================================
+local function switchToPendingEarthRocket(btn)
+    local newRocket = _G.PendingEarthRocket
+
+    if not _G.AutoFarmUmbriel then return nil end
+    if not isPlayerAtEarth() then return nil end
+
+    if not isValidRocketModel(newRocket)
+        or not isShipAtEarth(newRocket) then
+        _G.PendingEarthRocket = nil
+        return nil
+    end
+
+    if newRocket == _G.BoundRocketModel then
+        _G.PendingEarthRocket = nil
+        return _G.BoundRocketModel
+    end
+
+    setFarmButtonVisual(
+        btn,
+        true,
+        "Phát hiện tàu mới! Đang chuyển tàu..."
+    )
+
+    -- Gỡ Freeze tàu cũ
+    Api.unfreezeRocketClient()
+
+    -- GetOut nếu nhân vật vẫn đang ngồi tàu
+    if Api.isSeatedInRocket(nil) then
+        Api.invokeGetOut()
+
+        local elapsed = 0
+        while _G.AutoFarmUmbriel
+            and Api.isSeatedInRocket(nil)
+            and elapsed < 5 do
+            task.wait(0.1)
+            elapsed += 0.1
+        end
+
+        -- Chỉ reset thêm nếu GetOut không thành công
+        if _G.AutoFarmUmbriel and Api.isSeatedInRocket(nil) then
+            task.wait(3)
+            local newChar = resetCharacterAndWaitRespawn()
+
+            if not newChar or not _G.AutoFarmUmbriel then
+                return nil
+            end
+        end
+    end
+
+    if not _G.AutoFarmUmbriel then return nil end
+
+    -- Kiểm tra tàu mới lần cuối
+    if not isValidRocketModel(newRocket)
+        or not isShipAtEarth(newRocket) then
+        _G.PendingEarthRocket = nil
+        return nil
+    end
+
+    -- Bind tàu mới
+    _G.BoundRocketModel = newRocket
+    _G.BoundRocketSpawnPos = newRocket:GetPivot().Position
+    _G.PendingEarthRocket = nil
+
+    -- Freeze tàu mới
+    Api.freezeRocketClient(newRocket, true)
+
+    -- Lên đúng tàu mới
+    if not Api.boardRocketAndWait2s(newRocket) then
+        return nil
+    end
+
+    print("[RocketSwitch] Đã chuyển sang tàu mới:", newRocket.Name)
+
+    return newRocket
+end
+
 local function waitForFarmRocket(btn)
     while _G.AutoFarmUmbriel do
 
