@@ -134,6 +134,26 @@ local function isShipAtEarth(ship)
     return (ship:GetPivot().Position - EARTH_POS).Magnitude <= EARTH_RADIUS
 end
 
+-- =========================================================
+-- TRACK NEW ROCKETS AT EARTH
+-- =========================================================
+_G.PendingEarthRocket = nil
+
+local rocketsFolder = Workspace:WaitForChild("Rockets")
+
+rocketsFolder.ChildAdded:Connect(function(ship)
+    task.delay(0.5, function()
+        if not _G.AutoFarmUmbriel then return end
+        if not isValidRocketModel(ship) then return end
+        if not isShipAtEarth(ship) then return end
+
+        if ship ~= _G.BoundRocketModel then
+            _G.PendingEarthRocket = ship
+            print("[RocketSwitch] Phát hiện tàu mới:", ship.Name)
+        end
+    end)
+end)
+
 function Api.getClientRocket()
     local atEarth = isPlayerAtEarth()
 
