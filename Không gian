@@ -2184,6 +2184,19 @@ end
 
                 forceGoToEarthShopAndSell(rocket)
                 if not _G.AutoFarmUmbriel then break end
+
+if _G.PendingEarthRocket then
+    local switchedRocket = switchToPendingEarthRocket(btn)
+
+    if switchedRocket then
+        rocket = switchedRocket
+    else
+        rocket = _G.BoundRocketModel or rocket
+    end
+else
+    rocket = _G.BoundRocketModel or rocket
+end
+
             end
 
             task.wait(0.5)
