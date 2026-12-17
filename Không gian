@@ -1498,12 +1498,10 @@ if oldRocket
         oldRocket:GetPivot() + Vector3.new(0, 10000, 0)
     )
 
-    print("[RocketSwitch] Đã đưa tàu cũ ra xa:", oldRocket.Name)
 end
 
 -- Gỡ Freeze tàu cũ
 Api.unfreezeRocketClient()
-print("[RocketSwitch] Frozen is old?",
     _G.FrozenRocketModel == oldRocket)
 
     -- Bind tàu mới
@@ -1519,8 +1517,6 @@ print("[RocketSwitch] Frozen is old?",
     if not Api.boardRocketAndWait2s(newRocket) then
         return nil
     end
-
-    print("[RocketSwitch] Đã chuyển sang tàu mới:", newRocket.Name)
 
     return newRocket
 end
