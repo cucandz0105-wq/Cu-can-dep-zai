@@ -1508,6 +1508,7 @@ print("[RocketSwitch] Frozen is old?",
 
     -- Bind tàu mới
     _G.BoundRocketModel = newRocket
+    _G.OldRocketModel = newRocket
     _G.BoundRocketSpawnPos = newRocket:GetPivot().Position
     _G.PendingEarthRocket = nil
 
