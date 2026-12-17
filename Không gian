@@ -1429,6 +1429,16 @@ end
 local function switchToPendingEarthRocket(btn)
     local newRocket = _G.PendingEarthRocket
 
+    -- Lưu riêng danh tính hai tàu
+    local oldRocket = _G.BoundRocketModel or _G.FrozenRocketModel
+
+    _G.OldRocketModel = oldRocket
+    _G.NewRocketModel = newRocket
+
+    print("[RocketSwitch] Old:", oldRocket and oldRocket.Name)
+    print("[RocketSwitch] New:", newRocket and newRocket.Name)
+    print("[RocketSwitch] Same model?", oldRocket == newRocket)
+
     if not _G.AutoFarmUmbriel then return nil end
     if not isPlayerAtEarth() then return nil end
 
