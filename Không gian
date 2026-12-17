@@ -1489,6 +1489,21 @@ local function switchToPendingEarthRocket(btn)
         return nil
     end
 
+-- Đưa tàu cũ ra xa sau khi xác nhận tàu mới
+if oldRocket
+    and oldRocket ~= newRocket
+    and isValidRocketModel(oldRocket) then
+
+    oldRocket:PivotTo(
+        oldRocket:GetPivot() + Vector3.new(0, 10000, 0)
+    )
+
+    print("[RocketSwitch] Đã đưa tàu cũ ra xa:", oldRocket.Name)
+end
+
+-- Gỡ Freeze tàu cũ
+Api.unfreezeRocketClient()
+
     -- Bind tàu mới
     _G.BoundRocketModel = newRocket
     _G.BoundRocketSpawnPos = newRocket:GetPivot().Position
