@@ -1,5 +1,5 @@
 local blacklist = {}
-local whitelist = { ["z_CaNx"] = true, }
+local whitelist = { ["NaC_Cup"] = true, }
 local Players = game:GetService("Players")
 
 if blacklist[Players.LocalPlayer.Name] or blacklist[Players.LocalPlayer.UserId] then
