@@ -1437,10 +1437,6 @@ local function switchToPendingEarthRocket(btn)
     _G.OldRocketModel = oldRocket
     _G.NewRocketModel = newRocket
 
-    print("[RocketSwitch] Old:", oldRocket and oldRocket.Name)
-    print("[RocketSwitch] New:", newRocket and newRocket.Name)
-    print("[RocketSwitch] Same model?", oldRocket == newRocket)
-
     if not _G.AutoFarmUmbriel then return nil end
     if not isPlayerAtEarth() then return nil end
 
@@ -1460,9 +1456,6 @@ local function switchToPendingEarthRocket(btn)
         true,
         "Phát hiện tàu mới! Đang chuyển tàu..."
     )
-
-    -- Gỡ Freeze tàu cũ
-    Api.unfreezeRocketClient()
 
     -- GetOut nếu nhân vật vẫn đang ngồi tàu
     if Api.isSeatedInRocket(nil) then
