@@ -1503,6 +1503,8 @@ end
 
 -- Gỡ Freeze tàu cũ
 Api.unfreezeRocketClient()
+print("[RocketSwitch] Frozen is old?",
+    _G.FrozenRocketModel == oldRocket)
 
     -- Bind tàu mới
     _G.BoundRocketModel = newRocket
