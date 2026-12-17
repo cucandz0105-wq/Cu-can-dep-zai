@@ -1890,26 +1890,18 @@ local function runCrateFarm(btn, rocket)
         end
         task.wait(0.5)
 
-        -- Fly to the crate and stay there for five seconds to collect one item.
-        flyCharTo(cratePos, true, rocket, 0, false)
-        local waitElapsed = 0
-        while _G.AutoFarmUmbriel and waitElapsed < 5 do
-            local char = LocalPlayer.Character
-            local hrp = char and char:FindFirstChild("HumanoidRootPart")
-            if hrp then
-                hrp.AssemblyLinearVelocity = Vector3.zero
-                hrp.CFrame = CFrame.new(cratePos)
-            end
-            waitElapsed += 0.25
-            task.wait(0.25)
-        end
-        if not _G.AutoFarmUmbriel then break end
+   -- Fly to the crate and wait five seconds to collect one item.
+flyCharTo(cratePos, true, rocket, 0, false)
 
-        if not getOwnedCrateTool(crateName) then
-            setFarmButtonVisual(btn, true, "Chưa nhặt được " .. crateName .. ". Đang tìm lại crate...")
-            task.wait(1)
-            continue
-        end
+task.wait(5)
+
+if not _G.AutoFarmUmbriel then break end
+
+if not getOwnedCrateTool(crateName) then
+    setFarmButtonVisual(btn, true, "Chưa nhặt được " .. crateName .. ". Đang tìm lại crate...")
+    task.wait(1)
+    continue
+end
 
         Api.setCharNoclip(false)
         setFarmButtonVisual(btn, true, "Đã lấy " .. crateName .. ". Đang quay về Earth...")
