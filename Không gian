@@ -160,6 +160,8 @@ function Api.getClientRocket()
     -- Đã có tàu được khóa thì chỉ dùng đúng tàu đó.
     if _G.BoundRocketModel then
         if isValidRocketModel(_G.BoundRocketModel) then
+       _G.OldRocketModel =
+       _G.BoundRocketModel
             return _G.BoundRocketModel
         end
 
