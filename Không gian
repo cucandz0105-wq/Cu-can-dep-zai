@@ -1432,7 +1432,7 @@ local function switchToPendingEarthRocket(btn)
     local newRocket = _G.PendingEarthRocket
 
     -- Lưu riêng danh tính hai tàu
-    local oldRocket = _G.BoundRocketModel or _G.FrozenRocketModel
+    local oldRocket = _G.OldRocketModel or _G.FrozenRocketModel
 
     _G.OldRocketModel = oldRocket
     _G.NewRocketModel = newRocket
