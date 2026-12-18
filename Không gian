@@ -1341,7 +1341,7 @@ local function forceGoToEarthShopAndSell(rocket)
 
     local hasRocket = rocket and rocket.Parent ~= nil
     if hasRocket then
-        local shipDockPos = dest + Vector3.new(28, 12, 28)
+        local shipDockPos = dest + Vector3.new(28, 12, 0)
         Api.tpRocketAndCharTo(rocket, shipDockPos)
     else
         local char = LocalPlayer.Character
