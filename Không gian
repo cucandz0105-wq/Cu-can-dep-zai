@@ -1341,7 +1341,7 @@ local function forceGoToEarthShopAndSell(rocket)
 
     local hasRocket = rocket and rocket.Parent ~= nil
     if hasRocket then
-        local shipDockPos = dest + Vector3.new(28, 12, 28)
+    local shipDockPos = Vector3.new(-3209.1640625, 16.83357048034668, -1271.7335205078125)
         Api.tpRocketAndCharTo(rocket, shipDockPos)
     else
         local char = LocalPlayer.Character
@@ -1764,7 +1764,7 @@ local function forceGoToCrateSellZone(rocket, crateName)
     end
 
     -- Buoc 3: Dua tau den gan SellZoneTouch
-    local dockPos = sellZone.Position + Vector3.new(28, 12, 28)
+    local dockPos = Vector3.new(-3209.1640625, 16.83357048034668, -1271.7335205078125)
 
     if not Api.tpRocketAndCharTo(rocket, dockPos) then
         return false
