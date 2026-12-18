@@ -1764,7 +1764,7 @@ local function forceGoToCrateSellZone(rocket, crateName)
     end
 
     -- Buoc 3: Dua tau den gan SellZoneTouch
-    local dockPos = sellZone.Position + Vector3.new(28, 12, 28)
+    local dockPos = sellZone.Position + Vector3.new(28, 12, 0)
 
     if not Api.tpRocketAndCharTo(rocket, dockPos) then
         return false
