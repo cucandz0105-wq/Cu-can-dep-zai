@@ -621,19 +621,51 @@ function Api.getUmbrielTargetPos()
     return nil
 end
 
-function Api.hasArrivedAtUmbriel(destPos)
-    if not destPos then return false end
+function Api.hasArrivedAtUmbriel(rocket, destPos)
+    if not destPos or not isValidRocketModel(rocket) then
+        return false
+    end
+
+    if not Api.isSeatedInRocket(rocket) then
+        return false
+    end
+
+    local rocketPos = rocket:GetPivot().Position
+    if (rocketPos - destPos).Magnitude > 120 then
+        return false
+    end
+
     local char = LocalPlayer.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     if not hrp then return false end
-    return (hrp.Position - destPos).Magnitude <= 120 and Api.getUmbrielModel() ~= nil
+
+    -- Nhân vật phải thực sự đi cùng tàu.
+    return (hrp.Position - rocketPos).Magnitude <= 120
+        and Api.getUmbrielModel() ~= nil
 end
 
-function Api.getOutOfRocket(umbrielDest)
-    if not Api.hasArrivedAtUmbriel(umbrielDest) then
+function Api.getOutOfRocket(rocket, umbrielDest)
+    if not Api.hasArrivedAtUmbriel(rocket, umbrielDest) then
         return false
     end
-    return Api.invokeGetOut()
+
+    if not Api.invokeGetOut() then
+        return false
+    end
+
+    local deadline = os.clock() + 3
+
+    repeat
+        task.wait(0.1)
+
+        if not _G.AutoFarmUmbriel then
+            return false
+        end
+
+    until not Api.isSeatedInRocket(rocket)
+        or os.clock() >= deadline
+
+    return not Api.isSeatedInRocket(rocket)
 end
 
 function Api.keepOutOfRocketUntilReady(rocket, count)
