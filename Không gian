@@ -518,21 +518,64 @@ function Api.tpRocketAndCharTo(rocket, destPos)
         return false
     end
 
-    for _ = 1, 5 do
-        if not isValidRocketModel(rocket) then
-            return false
-        end
-
-        rocket:PivotTo(CFrame.new(destPos))
-        RunService.Heartbeat:Wait()
-    end
-
-    if not isValidRocketModel(rocket) then
+    -- Chỉ TP khi nhân vật đang ngồi đúng tàu.
+    if not Api.isSeatedInRocket(rocket) then
         return false
     end
 
-    local rocketPos = rocket:GetPivot().Position
-    return (rocketPos - destPos).Magnitude <= 120
+    local originPivot = rocket:GetPivot()
+
+    for attempt = 1, 3 do
+        if not _G.AutoFarmUmbriel or not isValidRocketModel(rocket) then
+            break
+        end
+
+        for _ = 1, 5 do
+            if not _G.AutoFarmUmbriel or not isValidRocketModel(rocket) then
+                break
+            end
+
+            rocket:PivotTo(CFrame.new(destPos))
+            RunService.Heartbeat:Wait()
+        end
+
+        if not _G.AutoFarmUmbriel or not isValidRocketModel(rocket) then
+            break
+        end
+
+        task.wait(0.2)
+
+        local rocketPos = rocket:GetPivot().Position
+        local rocketArrived = (rocketPos - destPos).Magnitude <= 120
+
+        -- Chờ trạng thái ngồi được đồng bộ sau dịch chuyển.
+        local seatDeadline = os.clock() + 1.5
+
+        while rocketArrived
+            and _G.AutoFarmUmbriel
+            and isValidRocketModel(rocket)
+            and not Api.isSeatedInRocket(rocket)
+            and os.clock() < seatDeadline do
+            task.wait(0.1)
+        end
+
+        if rocketArrived
+            and Api.isSeatedInRocket(rocket) then
+            return true
+        end
+
+        task.wait(0.3)
+    end
+
+    -- TP thất bại: khôi phục tàu về vị trí ban đầu.
+    if isValidRocketModel(rocket) then
+        for _ = 1, 5 do
+            rocket:PivotTo(originPivot)
+            RunService.Heartbeat:Wait()
+        end
+    end
+
+    return false
 end
 
 function Api.leavePlanetAway(rocket, planetPos)
