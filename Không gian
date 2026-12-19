@@ -586,12 +586,22 @@ function Api.getUmbrielTargetPos()
     return nil
 end
 
-function Api.hasArrivedAtUmbriel(destPos)
-    if not destPos then return false end
+function Api.hasArrivedAtUmbriel(destPos, rocket)
+    if not destPos or not isValidRocketModel(rocket) then
+        return false
+    end
+
     local char = LocalPlayer.Character
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return false end
-    return (hrp.Position - destPos).Magnitude <= 120 and Api.getUmbrielModel() ~= nil
+    if not hrp then
+        return false
+    end
+
+    local rocketPos = rocket:GetPivot().Position
+    local charNear = (hrp.Position - destPos).Magnitude <= 120
+    local rocketNear = (rocketPos - destPos).Magnitude <= 120
+
+    return charNear and rocketNear and Api.getUmbrielModel() ~= nil
 end
 
 function Api.getOutOfRocket(umbrielDest)
@@ -2105,10 +2115,10 @@ end
                 continue
             end
 
-            if Api.hasArrivedAtUmbriel(umbrielDest) then
-                Api.getOutOfRocket(umbrielDest)
+            if Api.hasArrivedAtUmbriel(umbrielDest, rocket) then
+               Api.getOutOfRocket(umbrielDest)
             end
-
+            
             local count = 0
                         for idx = 1, 4 do
     if not _G.AutoFarmUmbriel then break end
