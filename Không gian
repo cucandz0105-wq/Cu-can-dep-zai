@@ -2161,20 +2161,54 @@ end
             if not isValidRocketModel(rocket) then
                 continue
             end
+         
+local tpSuccess = Api.tpRocketAndCharTo(rocket, umbrielDest)
 
-            Api.tpRocketAndCharTo(rocket, umbrielDest)
-            task.wait(4)
-            if not _G.AutoFarmUmbriel then break end
+if not _G.AutoFarmUmbriel then break end
 
-                        if not isValidRocketModel(rocket) then
-                rocket = waitForFarmRocket(btn)
-                if not rocket or not _G.AutoFarmUmbriel then break end
-                continue
-            end
+if not tpSuccess then
+    setFarmButtonVisual(btn, true,
+        "Trạng thái: TP lỗi, đang khôi phục tàu...")
 
-            if Api.hasArrivedAtUmbriel(umbrielDest) then
-                Api.getOutOfRocket(umbrielDest)
-            end
+    task.wait(1)
+    continue
+end
+
+local arrivalDeadline = os.clock() + 5
+local arrived = false
+
+while _G.AutoFarmUmbriel
+    and os.clock() < arrivalDeadline do
+
+    if not isValidRocketModel(rocket) then
+        break
+    end
+
+    if Api.hasArrivedAtUmbriel(rocket, umbrielDest) then
+        arrived = true
+        break
+    end
+
+    task.wait(0.2)
+end
+
+if not _G.AutoFarmUmbriel then break end
+
+if not arrived then
+    setFarmButtonVisual(btn, true,
+        "Trạng thái: Chưa đồng bộ, đang thử phục hồi...")
+
+    task.wait(1)
+    continue
+end
+
+if not Api.getOutOfRocket(rocket, umbrielDest) then
+    setFarmButtonVisual(btn, true,
+        "Trạng thái: Chưa rời tàu, đang thử lại...")
+
+    task.wait(1)
+    continue
+end
 
             local count = 0
                         for idx = 1, 4 do
