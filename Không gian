@@ -255,6 +255,7 @@ if not isValidRocketModel(rocket) then return end
 
     _G.RocketFreezeConn = RunService.Heartbeat:Connect(function()
         if not _G.AutoFarmUmbriel or not isValidRocketModel(rocket) then return end
+            if _G.RocketTeleporting then return end
         for _, desc in ipairs(rocket:GetDescendants()) do
             if desc:IsA("BasePart") then
                 if not desc.Anchored then desc.Anchored = true end
@@ -518,16 +519,23 @@ function Api.tpRocketAndCharTo(rocket, destPos)
         return false
     end
 
-    for _ = 1, 5 do
-        if not isValidRocketModel(rocket) then
-            return false
+    local oldFlag = _G.RocketTeleporting
+    _G.RocketTeleporting = true
+
+    local ok = pcall(function()
+        for _ = 1, 5 do
+            if not isValidRocketModel(rocket) then
+                error("Rocket invalid during teleport")
+            end
+
+            rocket:PivotTo(CFrame.new(destPos))
+            RunService.Heartbeat:Wait()
         end
+    end)
 
-        rocket:PivotTo(CFrame.new(destPos))
-        RunService.Heartbeat:Wait()
-    end
+    _G.RocketTeleporting = oldFlag
 
-    if not isValidRocketModel(rocket) then
+    if not ok or not isValidRocketModel(rocket) then
         return false
     end
 
