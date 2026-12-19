@@ -2034,18 +2034,39 @@ local function runCrateFarm(btn, rocket)
         end
         task.wait(0.5)
 
-   -- Fly to the crate and wait five seconds to collect one item.
-flyCharTo(cratePos, true, rocket, 0, false)
+                -- Bay toi crate va bat dau tu dong dao bang Pickaxe.
+        flyCharTo(cratePos, true, rocket, 0, false)
 
-task.wait(5)
+        if not _G.AutoFarmUmbriel then break end
 
-if not _G.AutoFarmUmbriel then break end
+        local digDone = false
 
-if not getOwnedCrateTool(crateName) then
-    setFarmButtonVisual(btn, true, "Chưa nhặt được " .. crateName .. ". Đang tìm lại crate...")
-    task.wait(1)
-    continue
-end
+        while _G.AutoFarmUmbriel do
+            -- Chi kiem tra crate muc tieu cua chuyen nay.
+            if not isWorldCrateStillScannable(crateObj, crateName) then
+                digDone = true
+                break
+            end
+
+            -- Cho Pickaxe neu chua tim thay.
+            if not findCrateFarmPickaxe() then
+                setFarmButtonVisual(btn, true, "Không tìm thấy Pickaxe. Đang chờ...")
+                task.wait(1)
+            else
+                setFarmButtonVisual(btn, true, "Đang đào " .. crateName .. " bằng Pickaxe...")
+                equipAndActivateCratePickaxe()
+                task.wait(0.5)
+            end
+        end
+
+        if not _G.AutoFarmUmbriel then break end
+        if not digDone then break end
+
+        -- Cho game cap nhat vat pham truoc khi quay ve.
+        task.wait(0.5)
+
+        Api.setCharNoclip(false)
+        setFarmButtonVisual(btn, true, "Đã đào xong " .. crateName .. ". Đang quay về Earth...")
 
         Api.setCharNoclip(false)
         setFarmButtonVisual(btn, true, "Đã lấy " .. crateName .. ". Đang quay về Earth...")
