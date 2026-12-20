@@ -2590,11 +2590,18 @@ end)
 
 -- ================= ROCKET SPEED UI =================
 
--- Nút trong menu: chỉ ẩn/hiện nút tròn bên ngoài.
+-- Mặc định tắt khi chạy script
+QuickSpeedButton.Visible = false
+RocketConfig.Enabled = false
+
 local function updateSpeedUI()
-    SpeedButton.Text = QuickSpeedButton.Visible
-        and "Ẩn nút Speed"
-        or "Hiện nút Speed"
+    if QuickSpeedButton.Visible then
+        SpeedButton.Text = "Rocket Speed: ON"
+        SpeedButton.BackgroundColor3 = Color3.fromRGB(50, 180, 100)
+    else
+        SpeedButton.Text = "Rocket Speed: OFF"
+        SpeedButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+    end
 
     if RocketConfig.Enabled then
         QuickSpeedButton.Text = "SPEED\nON"
@@ -2605,21 +2612,22 @@ local function updateSpeedUI()
     end
 end
 
--- Nút menu: ẩn/hiện nút tròn, không bật/tắt tốc độ.
+-- Nút menu: hiện/ẩn nút tròn
 SpeedButton.MouseButton1Click:Connect(function()
     QuickSpeedButton.Visible = not QuickSpeedButton.Visible
     updateSpeedUI()
 end)
 
--- Nút tròn: bật/tắt Rocket Speed thật.
+-- Nút tròn: bật/tắt Rocket Speed thật
 QuickSpeedButton.MouseButton1Click:Connect(function()
     RocketConfig.Enabled = not RocketConfig.Enabled
     updateSpeedUI()
 end)
 
--- Nhập tốc độ.
+-- Nhập tốc độ
 SpeedInput.FocusLost:Connect(function()
     local numericValue = tonumber(SpeedInput.Text)
+
     if numericValue then
         RocketConfig.Speed = numericValue
     else
@@ -2627,7 +2635,7 @@ SpeedInput.FocusLost:Connect(function()
     end
 end)
 
--- Áp dụng tốc độ tàu.
+-- Áp dụng tốc độ tàu
 RunService.Heartbeat:Connect(function()
     local character = LocalPlayer.Character
     if not character then return end
@@ -2640,7 +2648,7 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Khởi tạo trạng thái giao diện.
+-- Cập nhật giao diện ban đầu
 updateSpeedUI()
 
 local function getMineralsDistance(part)
