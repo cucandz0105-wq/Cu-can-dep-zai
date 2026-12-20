@@ -2052,7 +2052,7 @@ if toCrate.Magnitude < 0.1 then
 end
 
 local awayFromCrate = -toCrate.Unit
-local standDistance = math.max(crateObj.Size.X, crateObj.Size.Z) * 0.5 + 3
+local standDistance = math.max(crateObj.Size.X, crateObj.Size.Z) * 0.5 + 0.5
 
 local standPos = Vector3.new(
     cratePos.X,
