@@ -2602,8 +2602,44 @@ local function updateSpeedUI()
     end
 end
 
-SpeedButton.MouseButton1Click:Connect(function() RocketConfig.Enabled = not RocketConfig.Enabled; updateSpeedUI() end)
-QuickSpeedButton.MouseButton1Click:Connect(function() RocketConfig.Enabled = not RocketConfig.Enabled; updateSpeedUI() end)
+-- ================= ROCKET SPEED UI =================
+
+-- Ẩn nút tròn khi khởi động
+QuickSpeedButton.Visible = false
+
+local function updateSpeedUI()
+    -- Nút menu: hiển thị trạng thái hiện/ẩn
+    if QuickSpeedButton.Visible then
+        SpeedButton.Text = "Rocket Speed: ON"
+        SpeedButton.BackgroundColor3 = Color3.fromRGB(50, 180, 100)
+    else
+        SpeedButton.Text = "Rocket Speed: OFF"
+        SpeedButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+    end
+
+    -- Nút tròn: hiển thị trạng thái tốc độ thật
+    if RocketConfig.Enabled then
+        QuickSpeedButton.Text = "SPEED\nON"
+        QuickSpeedButton.BackgroundColor3 = Color3.fromRGB(50, 180, 100)
+    else
+        QuickSpeedButton.Text = "SPEED\nOFF"
+        QuickSpeedButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+    end
+end
+
+-- Nút menu chỉ hiện/ẩn nút tròn
+SpeedButton.MouseButton1Click:Connect(function()
+    QuickSpeedButton.Visible = not QuickSpeedButton.Visible
+    updateSpeedUI()
+end)
+
+-- Nút tròn mới bật/tắt Rocket Speed
+QuickSpeedButton.MouseButton1Click:Connect(function()
+    RocketConfig.Enabled = not RocketConfig.Enabled
+    updateSpeedUI()
+end)
+
+updateSpeedUI()
 
 SpeedInput.FocusLost:Connect(function()
     local numericValue = tonumber(SpeedInput.Text)
