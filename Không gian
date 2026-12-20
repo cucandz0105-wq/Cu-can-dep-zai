@@ -919,6 +919,32 @@ RightFrame.BackgroundTransparency = 1
 RightFrame.ZIndex = 3
 RightFrame.Parent = Tab1Container
 
+-- ================= TP MODE SWITCH =================
+
+local TPModeSwitchBtn = Instance.new("TextButton")
+TPModeSwitchBtn.Name = "TPModeSwitchBtn"
+TPModeSwitchBtn.Size = UDim2.new(1, 0, 0, 28)
+TPModeSwitchBtn.Position = UDim2.new(0, 0, 0, 0)
+TPModeSwitchBtn.BackgroundColor3 = Color3.fromRGB(45, 75, 110)
+TPModeSwitchBtn.Text = "TP Đặt Vị Trí  ▼"
+TPModeSwitchBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TPModeSwitchBtn.Font = Enum.Font.SourceSansBold
+TPModeSwitchBtn.TextSize = 12
+TPModeSwitchBtn.ZIndex = 5
+TPModeSwitchBtn.Parent = RightFrame
+Instance.new("UICorner", TPModeSwitchBtn).CornerRadius = UDim.new(0, 6)
+
+-- ================= POSITION TP MODE =================
+
+local PositionModeFrame = Instance.new("Frame")
+PositionModeFrame.Name = "PositionModeFrame"
+PositionModeFrame.Size = UDim2.new(1, 0, 1, -32)
+PositionModeFrame.Position = UDim2.new(0, 0, 0, 32)
+PositionModeFrame.BackgroundTransparency = 1
+PositionModeFrame.Visible = true
+PositionModeFrame.ZIndex = 4
+PositionModeFrame.Parent = RightFrame
+
 local PosNameInput = Instance.new("TextBox")
 PosNameInput.Size = UDim2.new(0, 90, 0, 35)
 PosNameInput.Position = UDim2.new(0, 0, 0, 10)
@@ -929,7 +955,7 @@ PosNameInput.TextColor3 = Color3.fromRGB(255, 255, 255)
 PosNameInput.Font = Enum.Font.SourceSans
 PosNameInput.TextSize = 13
 PosNameInput.ZIndex = 4
-PosNameInput.Parent = RightFrame
+PosNameInput.Parent = PositionModeFrame
 Instance.new("UICorner", PosNameInput).CornerRadius = UDim.new(0, 6)
 
 local SavePosButton = Instance.new("TextButton")
@@ -941,7 +967,7 @@ SavePosButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 SavePosButton.Font = Enum.Font.SourceSansBold
 SavePosButton.TextSize = 13
 SavePosButton.ZIndex = 4
-SavePosButton.Parent = RightFrame
+SavePosButton.Parent = PositionModeFrame
 Instance.new("UICorner", SavePosButton).CornerRadius = UDim.new(0, 6)
 
 local DeleteAllButton = Instance.new("TextButton")
@@ -953,7 +979,7 @@ DeleteAllButton.TextColor3 = Color3.fromRGB(255, 200, 200)
 DeleteAllButton.Font = Enum.Font.SourceSansBold
 DeleteAllButton.TextSize = 11
 DeleteAllButton.ZIndex = 4
-DeleteAllButton.Parent = RightFrame
+DeleteAllButton.Parent = PositionModeFrame
 Instance.new("UICorner", DeleteAllButton).CornerRadius = UDim.new(0, 6)
 
 local PosScrollView = Instance.new("ScrollingFrame")
@@ -964,13 +990,64 @@ PosScrollView.BorderSizePixel = 0
 PosScrollView.ScrollBarThickness = 4
 PosScrollView.CanvasSize = UDim2.new(0, 0, 0, 0)
 PosScrollView.ZIndex = 4
-PosScrollView.Parent = RightFrame
+PosScrollView.Parent = PositionModeFrame
 Instance.new("UICorner", PosScrollView).CornerRadius = UDim.new(0, 6)
 
 local UIListLayout = Instance.new("UIListLayout")
 UIListLayout.Parent = PosScrollView
 UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout.Padding = UDim.new(0, 4)
+
+-- ================= PLANET TP MODE =================
+
+local PlanetModeFrame = Instance.new("Frame")
+PlanetModeFrame.Name = "PlanetModeFrame"
+PlanetModeFrame.Size = UDim2.new(1, 0, 1, -32)
+PlanetModeFrame.Position = UDim2.new(0, 0, 0, 32)
+PlanetModeFrame.BackgroundTransparency = 1
+PlanetModeFrame.Visible = false
+PlanetModeFrame.ZIndex = 4
+PlanetModeFrame.Parent = RightFrame
+
+local PlanetModeTitle = Instance.new("TextLabel")
+PlanetModeTitle.Size = UDim2.new(1, 0, 0, 35)
+PlanetModeTitle.Position = UDim2.new(0, 0, 0, 10)
+PlanetModeTitle.BackgroundTransparency = 1
+PlanetModeTitle.Text = "PLANET TELEPORT"
+PlanetModeTitle.TextColor3 = Color3.fromRGB(120, 200, 255)
+PlanetModeTitle.TextSize = 16
+PlanetModeTitle.Font = Enum.Font.SourceSansBold
+PlanetModeTitle.ZIndex = 4
+PlanetModeTitle.Parent = PlanetModeFrame
+
+local PlanetModeInfo = Instance.new("TextLabel")
+PlanetModeInfo.Size = UDim2.new(1, -10, 0, 55)
+PlanetModeInfo.Position = UDim2.new(0, 5, 0, 55)
+PlanetModeInfo.BackgroundTransparency = 1
+PlanetModeInfo.Text = "Chế độ TP Planet sẽ được thêm vào đây."
+PlanetModeInfo.TextColor3 = Color3.fromRGB(200, 200, 200)
+PlanetModeInfo.TextSize = 12
+PlanetModeInfo.Font = Enum.Font.SourceSans
+PlanetModeInfo.TextWrapped = true
+PlanetModeInfo.ZIndex = 4
+PlanetModeInfo.Parent = PlanetModeFrame
+
+-- ================= SWITCH TP MODE =================
+
+local activeTPMode = 1
+
+TPModeSwitchBtn.MouseButton1Click:Connect(function()
+    activeTPMode = activeTPMode == 1 and 2 or 1
+
+    PositionModeFrame.Visible = (activeTPMode == 1)
+    PlanetModeFrame.Visible = (activeTPMode == 2)
+
+    if activeTPMode == 1 then
+        TPModeSwitchBtn.Text = "TP Đặt Vị Trí  ▼"
+    else
+        TPModeSwitchBtn.Text = "TP Planet  ▼"
+    end
+end)
 
 -- ---------------- TAB 2: CHỨC NĂNG FARM ----------------
 local Tab2Container = Instance.new("Frame")
