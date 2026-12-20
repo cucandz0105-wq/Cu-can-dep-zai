@@ -2072,6 +2072,24 @@ flyCharTo(standPos, true, rocket, 0, false)
                 digDone = true
                 break
             end
+            
+            -- Giu nhan vat dung yen va luon quay mat ve crate.
+local char = LocalPlayer.Character
+local hrp = char and char:FindFirstChild("HumanoidRootPart")
+
+if hrp then
+    local currentCratePos = crateObj.Position
+
+    local lookAtPos = Vector3.new(
+        currentCratePos.X,
+        standPos.Y,
+        currentCratePos.Z
+    )
+
+    hrp.CFrame = CFrame.lookAt(standPos, lookAtPos)
+    hrp.AssemblyLinearVelocity = Vector3.zero
+    hrp.AssemblyAngularVelocity = Vector3.zero
+end
 
             -- Cho Pickaxe neu chua tim thay.
             if not findCrateFarmPickaxe() then
