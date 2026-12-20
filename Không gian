@@ -1009,29 +1009,6 @@ PlanetModeFrame.Visible = false
 PlanetModeFrame.ZIndex = 4
 PlanetModeFrame.Parent = RightFrame
 
-local PlanetModeTitle = Instance.new("TextLabel")
-PlanetModeTitle.Size = UDim2.new(1, 0, 0, 35)
-PlanetModeTitle.Position = UDim2.new(0, 0, 0, 10)
-PlanetModeTitle.BackgroundTransparency = 1
-PlanetModeTitle.Text = "PLANET TELEPORT"
-PlanetModeTitle.TextColor3 = Color3.fromRGB(120, 200, 255)
-PlanetModeTitle.TextSize = 16
-PlanetModeTitle.Font = Enum.Font.SourceSansBold
-PlanetModeTitle.ZIndex = 4
-PlanetModeTitle.Parent = PlanetModeFrame
-
-local PlanetModeInfo = Instance.new("TextLabel")
-PlanetModeInfo.Size = UDim2.new(1, -10, 0, 55)
-PlanetModeInfo.Position = UDim2.new(0, 5, 0, 55)
-PlanetModeInfo.BackgroundTransparency = 1
-PlanetModeInfo.Text = "Chế độ TP Planet sẽ được thêm vào đây."
-PlanetModeInfo.TextColor3 = Color3.fromRGB(200, 200, 200)
-PlanetModeInfo.TextSize = 12
-PlanetModeInfo.Font = Enum.Font.SourceSans
-PlanetModeInfo.TextWrapped = true
-PlanetModeInfo.ZIndex = 4
-PlanetModeInfo.Parent = PlanetModeFrame
-
 -- ================= PLANET DROPDOWN =================
 
 local PlanetList = {
