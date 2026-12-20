@@ -1071,6 +1071,17 @@ BackToTab1Button.ZIndex = 5
 BackToTab1Button.Parent = FarmPanel
 Instance.new("UICorner", BackToTab1Button).CornerRadius = UDim.new(0, 6)
 
+-- ================= TAB 3: PLANET TP =================
+
+local Tab3Container = Instance.new("Frame")
+Tab3Container.Name = "Tab3Container"
+Tab3Container.Size = UDim2.new(1, 0, 1, -40)
+Tab3Container.Position = UDim2.new(0, 0, 0, 40)
+Tab3Container.BackgroundTransparency = 1
+Tab3Container.Visible = false
+Tab3Container.ZIndex = 3
+Tab3Container.Parent = MainMenu
+
 local activeTabIndex = 1
 local function setActiveTab(tabIndex)
     activeTabIndex = tabIndex
