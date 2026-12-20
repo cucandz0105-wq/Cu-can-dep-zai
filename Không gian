@@ -2651,6 +2651,43 @@ end)
 -- Cập nhật giao diện ban đầu
 updateSpeedUI()
 
+-- ================= ANTI-CRASH (GOD) LOGIC =================
+local function updateGodUI()
+	if RocketConfig.GodMode then
+		GodButton.Text = "Anti-Crash (God): ON"
+		GodButton.BackgroundColor3 = Color3.fromRGB(50, 180, 100)
+	else
+		GodButton.Text = "Anti-Crash (God): OFF"
+		GodButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+	end
+end
+
+GodButton.MouseButton1Click:Connect(function()
+	RocketConfig.GodMode = not RocketConfig.GodMode
+	updateGodUI()
+end)
+
+RunService.Heartbeat:Connect(function()
+	if not RocketConfig.GodMode then return end
+
+	local char = LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local seat = hum and hum.SeatPart
+
+	if seat then
+		local rocketModel = seat:FindFirstAncestorOfClass("Model")
+		if rocketModel and rocketModel.Parent == RocketsFolder then
+			for _, part in ipairs(rocketModel:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.AssemblyAngularVelocity = Vector3.zero
+				end
+			end
+		end
+	end
+end)
+
+updateGodUI()
+
 local function getMineralsDistance(part)
     if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
         return (LocalPlayer.Character.HumanoidRootPart.Position - part.Position).Magnitude
