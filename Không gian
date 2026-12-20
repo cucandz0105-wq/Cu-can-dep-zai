@@ -2034,6 +2034,9 @@ local function runCrateFarm(btn, rocket)
         end
         task.wait(0.5)
 
+        local Event = game:GetService("ReplicatedStorage").Events.CommonFunction
+Event:InvokeServer("ropeCut", {})
+
                 -- Bay toi crate va bat dau tu dong dao bang Pickaxe.
         local char = LocalPlayer.Character
 local hrp = char and char:FindFirstChild("HumanoidRootPart")
