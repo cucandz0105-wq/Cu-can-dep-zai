@@ -2035,7 +2035,32 @@ local function runCrateFarm(btn, rocket)
         task.wait(0.5)
 
                 -- Bay toi crate va bat dau tu dong dao bang Pickaxe.
-        flyCharTo(cratePos, true, rocket, 0, false)
+        local char = LocalPlayer.Character
+local hrp = char and char:FindFirstChild("HumanoidRootPart")
+if not hrp or not crateObj or not crateObj.Parent then
+    break
+end
+
+local toCrate = Vector3.new(
+    cratePos.X - hrp.Position.X,
+    0,
+    cratePos.Z - hrp.Position.Z
+)
+
+if toCrate.Magnitude < 0.1 then
+    toCrate = Vector3.new(0, 0, 1)
+end
+
+local awayFromCrate = -toCrate.Unit
+local standDistance = math.max(crateObj.Size.X, crateObj.Size.Z) * 0.5 + 3
+
+local standPos = Vector3.new(
+    cratePos.X,
+    hrp.Position.Y,
+    cratePos.Z
+) + awayFromCrate * standDistance
+
+flyCharTo(standPos, true, rocket, 0, false)
 
         if not _G.AutoFarmUmbriel then break end
 
