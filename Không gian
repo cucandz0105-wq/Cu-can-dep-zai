@@ -1093,6 +1093,88 @@ Tab3Title.TextSize = 20
 Tab3Title.Font = Enum.Font.GothamBold
 Tab3Title.Parent = Tab3Container
 
+local PlanetDropdown = Instance.new("TextButton")
+PlanetDropdown.Name = "PlanetDropdown"
+PlanetDropdown.Size = UDim2.new(1, -30, 0, 35)
+PlanetDropdown.Position = UDim2.new(0, 15, 0, 55)
+PlanetDropdown.BackgroundColor3 = Color3.fromRGB(35, 45, 60)
+PlanetDropdown.Text = "Chọn hành tinh ▼"
+PlanetDropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
+PlanetDropdown.TextSize = 14
+PlanetDropdown.Font = Enum.Font.GothamBold
+PlanetDropdown.Parent = Tab3Container
+
+Instance.new("UICorner", PlanetDropdown).CornerRadius = UDim.new(0, 6)
+
+-- ================= PLANET LIST =================
+
+local PlanetList = {
+    "Sun", "Moon", "Earth", "Jupiter", "Venus",
+    "Mercury", "Uranus", "Neptune", "Saturn", "Gonggong",
+    "Miranda", "Triton", "Mars", "Ganymede", "Europa",
+    "Pluto", "Charon", "Titan", "Enceladus", "Callisto",
+    "Io", "Haumea", "Makemake", "Eris", "Sedna",
+    "Mimas", "Planet X", "Umbriel", "Ceres"
+}
+
+local SelectedPlanet = nil
+
+local PlanetListFrame = Instance.new("ScrollingFrame")
+PlanetListFrame.Name = "PlanetListFrame"
+PlanetListFrame.Size = UDim2.new(1, -30, 0, 145)
+PlanetListFrame.Position = UDim2.new(0, 15, 0, 95)
+PlanetListFrame.BackgroundColor3 = Color3.fromRGB(25, 30, 45)
+PlanetListFrame.BorderSizePixel = 0
+PlanetListFrame.ScrollBarThickness = 5
+PlanetListFrame.Visible = false
+PlanetListFrame.CanvasSize = UDim2.new(0, 0, 0, #PlanetList * 32)
+PlanetListFrame.Parent = Tab3Container
+
+Instance.new("UICorner", PlanetListFrame).CornerRadius = UDim.new(0, 6)
+
+local PlanetLayout = Instance.new("UIListLayout")
+PlanetLayout.Padding = UDim.new(0, 2)
+PlanetLayout.Parent = PlanetListFrame
+
+for _, planetName in ipairs(PlanetList) do
+    local PlanetOption = Instance.new("TextButton")
+    PlanetOption.Name = planetName .. "Option"
+    PlanetOption.Size = UDim2.new(1, -8, 0, 30)
+    PlanetOption.BackgroundColor3 = Color3.fromRGB(40, 50, 65)
+    PlanetOption.Text = planetName
+    PlanetOption.TextColor3 = Color3.fromRGB(255, 255, 255)
+    PlanetOption.TextSize = 13
+    PlanetOption.Font = Enum.Font.Gotham
+    PlanetOption.Parent = PlanetListFrame
+
+    Instance.new("UICorner", PlanetOption).CornerRadius = UDim.new(0, 5)
+
+    PlanetOption.MouseButton1Click:Connect(function()
+        SelectedPlanet = planetName
+        PlanetDropdown.Text = planetName .. " ▼"
+        PlanetListFrame.Visible = false
+    end)
+end
+
+PlanetDropdown.MouseButton1Click:Connect(function()
+    PlanetListFrame.Visible = not PlanetListFrame.Visible
+end)
+
+-- ================= TELEPORT BUTTON =================
+
+local PlanetTPButton = Instance.new("TextButton")
+PlanetTPButton.Name = "PlanetTPButton"
+PlanetTPButton.Size = UDim2.new(1, -30, 0, 38)
+PlanetTPButton.Position = UDim2.new(0, 15, 0, 255)
+PlanetTPButton.BackgroundColor3 = Color3.fromRGB(35, 110, 75)
+PlanetTPButton.Text = "TELEPORT TO PLANET"
+PlanetTPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+PlanetTPButton.TextSize = 14
+PlanetTPButton.Font = Enum.Font.GothamBold
+PlanetTPButton.Parent = Tab3Container
+
+Instance.new("UICorner", PlanetTPButton).CornerRadius = UDim.new(0, 6)
+
 local activeTabIndex = 1
 local function setActiveTab(tabIndex)
     activeTabIndex = tabIndex
