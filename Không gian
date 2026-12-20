@@ -2056,7 +2056,7 @@ local standDistance = math.max(crateObj.Size.X, crateObj.Size.Z) * 0.5 + 0.5
 
 local standPos = Vector3.new(
     cratePos.X,
-    hrp.Position.Y,
+    cratePos.Y,
     cratePos.Z
 ) + awayFromCrate * standDistance
 
