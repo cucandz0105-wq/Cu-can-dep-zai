@@ -1082,6 +1082,17 @@ Tab3Container.Visible = false
 Tab3Container.ZIndex = 3
 Tab3Container.Parent = MainMenu
 
+local Tab3Title = Instance.new("TextLabel")
+Tab3Title.Name = "Tab3Title"
+Tab3Title.Size = UDim2.new(1, -20, 0, 35)
+Tab3Title.Position = UDim2.new(0, 10, 0, 8)
+Tab3Title.BackgroundTransparency = 1
+Tab3Title.Text = "PLANET TELEPORT"
+Tab3Title.TextColor3 = Color3.fromRGB(120, 200, 255)
+Tab3Title.TextSize = 20
+Tab3Title.Font = Enum.Font.GothamBold
+Tab3Title.Parent = Tab3Container
+
 local activeTabIndex = 1
 local function setActiveTab(tabIndex)
     activeTabIndex = tabIndex
