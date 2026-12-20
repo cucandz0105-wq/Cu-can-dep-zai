@@ -2588,55 +2588,60 @@ DeleteAllButton.MouseButton1Click:Connect(function()
     refreshPosList()
 end)
 
+-- ================= ROCKET SPEED UI =================
+
+-- Nút trong menu: chỉ ẩn/hiện nút tròn bên ngoài.
 local function updateSpeedUI()
+    SpeedButton.Text = QuickSpeedButton.Visible
+        and "Ẩn nút Speed"
+        or "Hiện nút Speed"
+
     if RocketConfig.Enabled then
-        SpeedButton.Text = "Rocket Speed: ON"
-        SpeedButton.BackgroundColor3 = Color3.fromRGB(50, 180, 100)
         QuickSpeedButton.Text = "SPEED\nON"
         QuickSpeedButton.BackgroundColor3 = Color3.fromRGB(50, 180, 100)
     else
-        SpeedButton.Text = "Rocket Speed: OFF"
-        SpeedButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
         QuickSpeedButton.Text = "SPEED\nOFF"
         QuickSpeedButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
     end
 end
 
-SpeedButton.MouseButton1Click:Connect(function() RocketConfig.Enabled = not RocketConfig.Enabled; updateSpeedUI() end)
-QuickSpeedButton.MouseButton1Click:Connect(function() RocketConfig.Enabled = not RocketConfig.Enabled; updateSpeedUI() end)
-
-SpeedInput.FocusLost:Connect(function()
-    local numericValue = tonumber(SpeedInput.Text)
-    if numericValue then RocketConfig.Speed = numericValue else SpeedInput.Text = tostring(RocketConfig.Speed) end
+-- Nút menu: ẩn/hiện nút tròn, không bật/tắt tốc độ.
+SpeedButton.MouseButton1Click:Connect(function()
+    QuickSpeedButton.Visible = not QuickSpeedButton.Visible
+    updateSpeedUI()
 end)
 
+-- Nút tròn: bật/tắt Rocket Speed thật.
+QuickSpeedButton.MouseButton1Click:Connect(function()
+    RocketConfig.Enabled = not RocketConfig.Enabled
+    updateSpeedUI()
+end)
+
+-- Nhập tốc độ.
+SpeedInput.FocusLost:Connect(function()
+    local numericValue = tonumber(SpeedInput.Text)
+    if numericValue then
+        RocketConfig.Speed = numericValue
+    else
+        SpeedInput.Text = tostring(RocketConfig.Speed)
+    end
+end)
+
+-- Áp dụng tốc độ tàu.
 RunService.Heartbeat:Connect(function()
     local character = LocalPlayer.Character
     if not character then return end
+
     local humanoid = character:FindFirstChildOfClass("Humanoid")
+
     if RocketConfig.Enabled and humanoid and humanoid.SeatPart then
         local seat = humanoid.SeatPart
         seat.AssemblyLinearVelocity = seat.CFrame.LookVector * RocketConfig.Speed
     end
 end)
 
-GodButton.MouseButton1Click:Connect(function()
-    RocketConfig.GodMode = not RocketConfig.GodMode
-    GodButton.Text = RocketConfig.GodMode and "GodMode: ON" or "Anti-Crash (God): OFF"
-    GodButton.BackgroundColor3 = RocketConfig.GodMode and Color3.fromRGB(50, 180, 100) or Color3.fromRGB(180, 50, 50)
-end)
-
-local oldNamecall
-oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-    local method = getnamecallmethod()
-    local args = {...}
-    if RocketConfig.GodMode and (method == "FireServer" or method == "fireServer") then
-        if self.Name == "RocketEvent" and args[1] == "crash" then
-            return nil
-        end
-    end
-    return oldNamecall(self, ...)
-end)
+-- Khởi tạo trạng thái giao diện.
+updateSpeedUI()
 
 local function getMineralsDistance(part)
     if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
