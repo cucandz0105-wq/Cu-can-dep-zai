@@ -1415,6 +1415,9 @@ PlanetTPDropdown.BackgroundColor3 = Color3.fromRGB(12, 25, 55)
 PlanetTPDropdown.TextColor3 = Color3.fromRGB(180, 220, 255)
 PlanetTPDropdown.Font = Enum.Font.GothamBold
 PlanetTPDropdown.TextSize = 13
+PlanetTPDropdown.Text = "Planet: Earth ▼"
+PlanetTPDropdown.Parent = RightFrame
+PlanetTPDropdown.ZIndex = 4
 
 local DropdownCorner = Instance.new("UICorner")
 DropdownCorner.CornerRadius = UDim.new(0, 8)
@@ -1536,6 +1539,9 @@ PlanetTPButton.BackgroundColor3 = Color3.fromRGB(25, 110, 200)
 PlanetTPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 PlanetTPButton.Font = Enum.Font.GothamBold
 PlanetTPButton.TextSize = 14
+PlanetTPButton.Text = "PLANET TP"
+PlanetTPButton.Parent = RightFrame
+PlanetTPButton.ZIndex = 4
 
 local ButtonCorner = Instance.new("UICorner")
 ButtonCorner.CornerRadius = UDim.new(0, 8)
