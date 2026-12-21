@@ -942,6 +942,10 @@ local function planetTPLeaveCurrentPlanet(rocket, planetPos)
         and Api.isSeatedInRocket(rocket)
 end
 
+local PlanetTPBusy = false
+local PlanetTPReleaseToken = 0
+local PlanetTPQueuedPlanet = nil
+
 local function planetTPExitShuttle(rocket)
     if not isValidRocketModel(rocket) then
         warn("[PlanetTP] Shuttle không hợp lệ")
@@ -997,10 +1001,6 @@ local function planetTPExitShuttle(rocket)
 
     return true
 end
-
-local PlanetTPBusy = false
-local PlanetTPReleaseToken = 0
-local PlanetTPQueuedPlanet = nil
 
 local function getCurrentPlanetPosition()
     local char = LocalPlayer.Character
