@@ -999,6 +999,8 @@ local function planetTPExitShuttle(rocket)
 end
 
 local PlanetTPBusy = false
+local PlanetTPReleaseToken = 0
+local PlanetTPQueuedPlanet = nil
 
 local function getCurrentPlanetPosition()
     local char = LocalPlayer.Character
@@ -1451,10 +1453,12 @@ Instance.new("UICorner", PlanetTPButton).CornerRadius = UDim.new(0, 6)
 -- Run Planet TP
 PlanetTPButton.MouseButton1Click:Connect(function()
     if PlanetTPBusy then
+        PlanetTPQueuedPlanet = SelectedPlanet
+        print("[PlanetTP] Đã xếp hàng:", SelectedPlanet)
         return
     end
 
-    PlanetTPButton.Active = false
+    PlanetTPButton.Active = true
     PlanetTPButton.Text = "TP..."
     PlanetTPButton.BackgroundColor3 = Color3.fromRGB(180, 110, 30)
 
