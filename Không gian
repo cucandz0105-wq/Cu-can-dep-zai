@@ -1455,8 +1455,8 @@ local dropdownOpen = false
 local dropdownTween
 
 local dropdownTweenInfo = TweenInfo.new(
-    0.25,
-    Enum.EasingStyle.Quint,
+    0.20,
+    Enum.EasingStyle.Quart,
     Enum.EasingDirection.Out
 )
 
@@ -1472,7 +1472,10 @@ local function closePlanetDropdown()
     dropdownTween = TweenService:Create(
         PlanetTPList,
         dropdownTweenInfo,
-        {Size = UDim2.new(1, -4, 0, 0)}
+        {
+            Size = UDim2.new(1, -4, 0, 0),
+            BackgroundTransparency = 1
+        }
     )
 
     dropdownTween:Play()
@@ -1497,11 +1500,16 @@ PlanetTPDropdown.MouseButton1Click:Connect(function()
 
         PlanetTPButton.Visible = false
         PlanetTPList.Visible = true
+        PlanetTPList.Size = UDim2.new(1, -4, 0, 0)
+        PlanetTPList.BackgroundTransparency = 1
 
         dropdownTween = TweenService:Create(
             PlanetTPList,
             dropdownTweenInfo,
-            {Size = UDim2.new(1, -4, 0, 150)}
+            {
+                Size = UDim2.new(1, -4, 0, 150),
+                BackgroundTransparency = 0
+            }
         )
 
         dropdownTween:Play()
