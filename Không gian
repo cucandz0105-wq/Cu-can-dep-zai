@@ -1409,7 +1409,7 @@ local SelectedPlanet = "Earth"
 -- Dropdown button
 local PlanetTPDropdown = Instance.new("TextButton")
 PlanetTPDropdown.Name = "PlanetTPDropdown"
-PlanetTPDropdown.Size = UDim2.new(1, -10, 0, 32)
+PlanetTPDropdown.Size = UDim2.new(1, -4, 0, 32)
 PlanetTPDropdown.Position = UDim2.new(0, 0, 0, 40)
 PlanetTPDropdown.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
 PlanetTPDropdown.Text = "Planet: Earth ▼"
@@ -1470,7 +1470,7 @@ end
 -- Planet TP button
 local PlanetTPButton = Instance.new("TextButton")
 PlanetTPButton.Name = "PlanetTPButton"
-PlanetTPButton.Size = UDim2.new(1, -10, 0, 32)
+PlanetTPButton.Size = UDim2.new(1, -4, 0, 32)
 PlanetTPButton.Position = UDim2.new(0, 0, 0, 80)
 PlanetTPButton.BackgroundColor3 = Color3.fromRGB(30, 110, 180)
 PlanetTPButton.Text = "PLANET TP"
