@@ -900,9 +900,14 @@ local function planetTPExitShuttle(rocket)
     -- Chờ 4 giây sau khi đến hành tinh
     task.wait(4)
 
-    -- Kiểm tra vẫn đang ngồi đúng Shuttle
     if not Api.isSeatedInRocket(rocket) then
         warn("[PlanetTP] Nhân vật không còn ngồi trên Shuttle")
+        return false
+    end
+
+    -- Xác nhận đúng Shuttle đang được đóng băng
+    if _G.FrozenRocketModel ~= rocket then
+        warn("[PlanetTP] Không khớp Shuttle đang đóng băng")
         return false
     end
 
@@ -910,34 +915,34 @@ local function planetTPExitShuttle(rocket)
     local requested = Api.invokeGetOut()
 
     if not requested then
-        warn("[PlanetTP] Không tìm thấy GetOut RemoteFunction")
+        warn("[PlanetTP] Không gọi được GetOut")
         return false
     end
 
-    -- Chờ game xử lý yêu cầu rời ghế
+    -- Chờ game xử lý
     task.wait(4)
 
     if not isValidRocketModel(rocket) then
         return false
     end
 
-    -- Vẫn ngồi trên Shuttle thì tuyệt đối không nâng tàu
+    -- Xác nhận nhân vật đã rời Shuttle
     if Api.isSeatedInRocket(rocket) then
         warn("[PlanetTP] GetOut thất bại, tiếp tục giữ Shuttle đóng băng")
         return false
     end
 
-    -- Nâng Shuttle lên 10.000 studs
+    -- Kiểm tra lại trước khi xử lý Shuttle
+    if _G.FrozenRocketModel ~= rocket then
+        warn("[PlanetTP] Shuttle đóng băng đã thay đổi")
+        return false
+    end
+
+    -- Chỉ nâng đúng Shuttle đã xác nhận
     local currentPivot = rocket:GetPivot()
     rocket:PivotTo(currentPivot + Vector3.new(0, 10000, 0))
 
-    -- Chỉ tháo đóng băng nếu đúng Shuttle Planet TP đang giữ
-    if _G.FrozenRocketModel == rocket then
-        Api.unfreezeRocketClient()
-    else
-        warn("[PlanetTP] Không khớp Shuttle đang đóng băng")
-        return false
-    end
+    Api.unfreezeRocketClient()
 
     return true
 end
