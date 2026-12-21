@@ -74,6 +74,38 @@ _G.FrozenRocketModel = nil
 
 local RocketConfig = _G.RocketConfig
 
+local CelestialBodies = {
+    ["Sun"]       = {Path = "Workspace.Planets.Sun",       PrimaryPart = "Core"},
+    ["Moon"]      = {Path = "Workspace.Planets.Moon",      PrimaryPart = "Center"},
+    ["Earth"]     = {Path = "Workspace.Planets.Earth",     PrimaryPart = "Center"},
+    ["Jupiter"]   = {Path = "Workspace.Planets.Jupiter",   PrimaryPart = "Core"},
+    ["Venus"]     = {Path = "Workspace.Planets.Venus",     PrimaryPart = "Center"},
+    ["Mercury"]   = {Path = "Workspace.Planets.Mercury",   PrimaryPart = "Center"},
+    ["Uranus"]    = {Path = "Workspace.Planets.Uranus",    PrimaryPart = "Core"},
+    ["Neptune"]   = {Path = "Workspace.Planets.Neptune",   PrimaryPart = "Core"},
+    ["Saturn"]    = {Path = "Workspace.Planets.Saturn",    PrimaryPart = "Core"},
+    ["Gonggong"]  = {Path = "Workspace.Planets.Gonggong",  PrimaryPart = "Center"},
+    ["Miranda"]   = {Path = "Workspace.Planets.Miranda",   PrimaryPart = "Center"},
+    ["Triton"]    = {Path = "Workspace.Planets.Triton",    PrimaryPart = "Center"},
+    ["Mars"]      = {Path = "Workspace.Planets.Mars",      PrimaryPart = "Center"},
+    ["Ganymede"]  = {Path = "Workspace.Planets.Ganymede",  PrimaryPart = "Center"},
+    ["Europa"]    = {Path = "Workspace.Planets.Europa",    PrimaryPart = "Center"},
+    ["Pluto"]     = {Path = "Workspace.Planets.Pluto",     PrimaryPart = "Center"},
+    ["Charon"]    = {Path = "Workspace.Planets.Charon",    PrimaryPart = "Center"},
+    ["Titan"]     = {Path = "Workspace.Planets.Titan",     PrimaryPart = "Center"},
+    ["Enceladus"] = {Path = "Workspace.Planets.Enceladus", PrimaryPart = "Center"},
+    ["Callisto"]  = {Path = "Workspace.Planets.Callisto",  PrimaryPart = "Center"},
+    ["Io"]        = {Path = "Workspace.Planets.Io",        PrimaryPart = "Center"},
+    ["Haumea"]    = {Path = "Workspace.Planets.Haumea",    PrimaryPart = "Center"},
+    ["Makemake"]  = {Path = "Workspace.Planets.Makemake",  PrimaryPart = "Center"},
+    ["Eris"]      = {Path = "Workspace.Planets.Eris",      PrimaryPart = "Center"},
+    ["Sedna"]     = {Path = "Workspace.Planets.Sedna",     PrimaryPart = "Center"},
+    ["Mimas"]     = {Path = "Workspace.Planets.Mimas",     PrimaryPart = "Center"},
+    ["Planet X"]  = {Path = "Workspace.Planets.Planet X",  PrimaryPart = "Core"},
+    ["Umbriel"]   = {Path = "Workspace.Planets.Umbriel",   PrimaryPart = "Center"},
+    ["Ceres"]     = {Path = "Workspace.Planets.Ceres",     PrimaryPart = "Center"}
+}
+
 -- =====================================================================
 -- UMBRIER FARM API
 -- =====================================================================
