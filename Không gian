@@ -774,25 +774,67 @@ local function planetTPPrepareShuttle(rocket)
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
 
     if not hrp then
+        warn("[PlanetTP] Không tìm thấy nhân vật")
         return false
     end
 
     -- Đóng băng đúng Shuttle được chọn
     Api.freezeRocketClient(rocket, false)
 
-    -- Lấy vị trí phía trước nhân vật
+    -- Tính vị trí trước mặt nhân vật
     local frontPos =
         hrp.Position
         + hrp.CFrame.LookVector * 15
         + Vector3.new(0, 7.5, 0)
 
-    -- Giữ nguyên hướng hiện tại của Shuttle
+    -- Giữ nguyên hướng Shuttle
     local oldPivot = rocket:GetPivot()
     local rotation = oldPivot - oldPivot.Position
 
+    -- Kéo Shuttle đến trước mặt
     rocket:PivotTo(CFrame.new(frontPos) * rotation)
 
-    return true
+    -- Chờ Shuttle ổn định
+    task.wait(2)
+
+    -- TP nhân vật lên Shuttle, mỗi lần cách nhau 1 giây
+    local startTime = os.clock()
+
+    while isValidRocketModel(rocket)
+        and os.clock() - startTime < 12 do
+
+        if Api.isSeatedInRocket(rocket) then
+            return true
+        end
+
+        if Api.getSeatedModel() then
+            warn("[PlanetTP] Nhân vật đang ngồi trên tàu khác")
+            return false
+        end
+
+        char = LocalPlayer.Character
+        hrp = char and char:FindFirstChild("HumanoidRootPart")
+
+        local targetPos = Api.getRocketHalfBackPos(rocket)
+
+        if not hrp or not targetPos then
+            return false
+        end
+
+        hrp.AssemblyLinearVelocity = Vector3.zero
+        hrp.CFrame = CFrame.new(targetPos)
+
+        task.wait(1)
+    end
+
+    -- Xác nhận lần cuối
+    if isValidRocketModel(rocket)
+        and Api.isSeatedInRocket(rocket) then
+        return true
+    end
+
+    warn("[PlanetTP] Không thể lên Shuttle")
+    return false
 end
 
 -- =====================================================================
