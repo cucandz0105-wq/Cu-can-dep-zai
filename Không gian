@@ -764,6 +764,37 @@ local function getPlanetDestination(planetName)
     return targetPrimary.Position + Vector3.new(0, H, 0)
 end
 
+local function planetTPPrepareShuttle(rocket)
+    if not isValidRocketModel(rocket) then
+        warn("[PlanetTP] Shuttle không hợp lệ")
+        return false
+    end
+
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+
+    if not hrp then
+        return false
+    end
+
+    -- Đóng băng đúng Shuttle được chọn
+    Api.freezeRocketClient(rocket, false)
+
+    -- Lấy vị trí phía trước nhân vật
+    local frontPos =
+        hrp.Position
+        + hrp.CFrame.LookVector * 15
+        + Vector3.new(0, 7.5, 0)
+
+    -- Giữ nguyên hướng hiện tại của Shuttle
+    local oldPivot = rocket:GetPivot()
+    local rotation = oldPivot - oldPivot.Position
+
+    rocket:PivotTo(CFrame.new(frontPos) * rotation)
+
+    return true
+end
+
 -- =====================================================================
 -- UI BUILD (WITH TOP-LEFT TAB SWITCHER: TAB 1 CHỨC NĂNG | TAB 2 FARM)
 -- =====================================================================
