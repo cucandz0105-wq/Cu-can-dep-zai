@@ -993,13 +993,19 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Chỉ nâng đúng Shuttle đã xác nhận
-    local currentPivot = rocket:GetPivot()
-    rocket:PivotTo(currentPivot + Vector3.new(0, 10000, 0))
-
-    Api.unfreezeRocketClient()
-
+-- Nếu đã có chuyến tiếp theo, giữ Shuttle ở trạng thái Freeze.
+if PlanetTPQueuedPlanet then
+    print("[PlanetTP] Có chuyến tiếp theo, giữ Shuttle Freeze")
     return true
+end
+
+-- Không có chuyến tiếp theo: nâng và giải phóng Shuttle.
+local currentPivot = rocket:GetPivot()
+rocket:PivotTo(currentPivot + Vector3.new(0, 10000, 0))
+
+Api.unfreezeRocketClient()
+
+return true
 end
 
 local function getCurrentPlanetPosition()
