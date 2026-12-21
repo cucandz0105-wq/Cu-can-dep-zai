@@ -714,6 +714,56 @@ function Api.keepOutOfRocketUntilReady(rocket, count)
     end
 end
 
+local function getPlanetTargetPrimary(planetName)
+    local config = CelestialBodies[planetName]
+    if not config then
+        warn("[PlanetTP] Không tìm thấy cấu hình:", planetName)
+        return nil
+    end
+
+    local current = game
+    for partName in string.gmatch(config.Path, "[^%.]+") do
+        current = current:FindFirstChild(partName)
+        if not current then
+            warn("[PlanetTP] Không tìm thấy đường dẫn:", config.Path)
+            return nil
+        end
+    end
+
+    if current:IsA("BasePart") then
+        return current
+    end
+
+    local targetPrimary = current:FindFirstChild(config.PrimaryPart, true)
+
+    if not targetPrimary or not targetPrimary:IsA("BasePart") then
+        warn("[PlanetTP] Không tìm thấy PrimaryPart:", config.PrimaryPart)
+        return nil
+    end
+
+    return targetPrimary
+end
+
+local function getPlanetDestination(planetName)
+    local targetPrimary = getPlanetTargetPrimary(planetName)
+    if not targetPrimary then
+        return nil
+    end
+
+    local H = 50
+
+    if planetName == "Sun"
+        or planetName == "Jupiter"
+        or planetName == "Uranus"
+        or planetName == "Neptune"
+        or planetName == "Saturn"
+        or planetName == "Planet X" then
+        H = 200
+    end
+
+    return targetPrimary.Position + Vector3.new(0, H, 0)
+end
+
 -- =====================================================================
 -- UI BUILD (WITH TOP-LEFT TAB SWITCHER: TAB 1 CHỨC NĂNG | TAB 2 FARM)
 -- =====================================================================
