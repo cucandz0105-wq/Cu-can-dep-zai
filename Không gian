@@ -1423,7 +1423,7 @@ Instance.new("UICorner", PlanetTPDropdown).CornerRadius = UDim.new(0, 6)
 -- Dropdown list (opens upward)
 local PlanetTPList = Instance.new("ScrollingFrame")
 PlanetTPList.Name = "PlanetTPList"
-PlanetTPList.Size = UDim2.new(0, 120, 0, 150)
+PlanetTPList.Size = UDim2.new(1, -4, 0, 0)
 PlanetTPList.Position = UDim2.new(0, 0, 0, 80)
 PlanetTPList.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
 PlanetTPList.BorderSizePixel = 0
@@ -1440,10 +1440,17 @@ PlanetTPLayout.Padding = UDim.new(0, 2)
 PlanetTPLayout.SortOrder = Enum.SortOrder.LayoutOrder
 PlanetTPLayout.Parent = PlanetTPList
 
--- Toggle dropdown
-PlanetTPDropdown.MouseButton1Click:Connect(function()
-    PlanetTPList.Visible = not PlanetTPList.Visible
-end)
+-- Smooth Planet Dropdown
+local TweenService = game:GetService("TweenService")
+
+local dropdownOpen = false
+local dropdownTween
+
+local dropdownTweenInfo = TweenInfo.new(
+    0.25,
+    Enum.EasingStyle.Quint,
+    Enum.EasingDirection.Out
+)
 
 -- Planet options
 for index, planetName in ipairs(PlanetTPNames) do
