@@ -187,70 +187,71 @@ rocketsFolder.ChildAdded:Connect(function(ship)
 end)
 
 function Api.getClientRocket()
-    local atEarth = isPlayerAtEarth()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChildWhichIsA("Humanoid")
 
-    -- Đã có tàu được khóa thì chỉ dùng đúng tàu đó.
+    local rocketsFolder = Workspace:FindFirstChild("Rockets")
+
+    -- Ưu tiên nhận đúng tàu người chơi đang ngồi.
+    if hum and hum.SeatPart and rocketsFolder then
+        local current = hum.SeatPart
+
+        -- Tìm Model tàu nằm trực tiếp trong Rockets.
+        while current and current.Parent ~= rocketsFolder do
+            current = current.Parent
+        end
+
+        if current
+            and current.Parent == rocketsFolder
+            and isClientRocketModel(current) then
+
+            _G.BoundRocketModel = current
+            _G.BoundRocketSpawnPos = current:GetPivot().Position
+            _G.OldRocketModel = current
+
+            return current
+        end
+    end
+
+    -- Nếu tàu đã khóa vẫn còn hợp lệ thì tiếp tục dùng tàu đó.
     if _G.BoundRocketModel then
         if isValidRocketModel(_G.BoundRocketModel) then
-       _G.OldRocketModel =
-       _G.BoundRocketModel
+            _G.OldRocketModel = _G.BoundRocketModel
             return _G.BoundRocketModel
         end
 
-        -- Mất tàu khi đang ngoài Trái Đất: không tìm tàu khác.
-        if not atEarth then
-            return nil
-        end
-
-        -- Chỉ xóa liên kết cũ khi đã trở về Trái Đất.
+        -- Tàu cũ không còn hợp lệ: xóa liên kết cũ.
         _G.BoundRocketModel = nil
         _G.BoundRocketSpawnPos = nil
     end
 
-    -- Không được chọn tàu mới khi đang ở ngoài Trái Đất.
-    if not atEarth then
+    -- Không có tàu đang ngồi hoặc tàu đã khóa:
+    -- tìm tàu hợp lệ gần nhân vật nhất ở bất kỳ vị trí nào.
+    if not rocketsFolder or not hrp then
         return nil
     end
 
-    local char = LocalPlayer.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local origin = hrp and hrp.Position or EARTH_POS
+    local nearest = nil
+    local minDist = math.huge
 
-    -- Ưu tiên tàu người chơi đang ngồi, nếu nó ở gần Trái Đất.
-    local hum = char and char:FindFirstChildWhichIsA("Humanoid")
-    if hum and hum.SeatPart then
-        local seatModel = hum.SeatPart:FindFirstAncestorOfClass("Model")
+    for _, rocket in ipairs(rocketsFolder:GetChildren()) do
+        if isClientRocketModel(rocket) then
+            local dist = (rocket:GetPivot().Position - hrp.Position).Magnitude
 
-        if isClientRocketModel(seatModel) and isShipAtEarth(seatModel) then
-    _G.BoundRocketModel = seatModel
-    _G.BoundRocketSpawnPos = seatModel:GetPivot().Position
-    return seatModel
-end
-    end
-
-    -- Nếu chưa ngồi tàu thì tìm tàu gần nhất ở Trái Đất.
-    local rocketsFolder = Workspace:FindFirstChild("Rockets")
-
-    if rocketsFolder then
-        local nearest = nil
-        local minDist = math.huge
-
-        for _, rocket in ipairs(rocketsFolder:GetChildren()) do
-            if isClientRocketModel(rocket) and isShipAtEarth(rocket) then
-                local dist = (rocket:GetPivot().Position - origin).Magnitude
-
-                if dist < minDist then
-                    minDist = dist
-                    nearest = rocket
-                end
+            if dist < minDist then
+                minDist = dist
+                nearest = rocket
             end
         end
+    end
 
-        if nearest then
-    _G.BoundRocketModel = nearest
-    _G.BoundRocketSpawnPos = nearest:GetPivot().Position
-    return nearest
-end
+    if nearest then
+        _G.BoundRocketModel = nearest
+        _G.BoundRocketSpawnPos = nearest:GetPivot().Position
+        _G.OldRocketModel = nearest
+
+        return nearest
     end
 
     return nil
