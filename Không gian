@@ -1451,6 +1451,14 @@ local PlanetTPLayout = Instance.new("UIListLayout")
 PlanetTPLayout.Padding = UDim.new(0, 2)
 PlanetTPLayout.SortOrder = Enum.SortOrder.LayoutOrder
 PlanetTPLayout.Parent = PlanetTPList
+PlanetTPList.AutomaticCanvasSize = Enum.AutomaticSize.None
+
+PlanetTPLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    PlanetTPList.CanvasSize = UDim2.new(
+        0, 0,
+        0, PlanetTPLayout.AbsoluteContentSize.Y + 10
+    )
+end)
 
 -- Smooth Planet Dropdown
 local TweenService = game:GetService("TweenService")
