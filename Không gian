@@ -1237,6 +1237,122 @@ SpeedInput.ZIndex = 4
 SpeedInput.Parent = LeftFrame
 Instance.new("UICorner", SpeedInput).CornerRadius = UDim.new(0, 6)
 
+-- ================= PLANET TP UI =================
+
+local PlanetTPNames = {
+    "Sun", "Moon", "Earth", "Jupiter", "Venus",
+    "Mercury", "Uranus", "Neptune", "Saturn",
+    "Gonggong", "Miranda", "Triton", "Mars",
+    "Ganymede", "Europa", "Pluto", "Charon",
+    "Titan", "Enceladus", "Callisto", "Io",
+    "Haumea", "Makemake", "Eris", "Sedna",
+    "Mimas", "Planet X", "Umbriel", "Ceres"
+}
+
+local SelectedPlanet = "Earth"
+
+-- Dropdown button
+local PlanetTPDropdown = Instance.new("TextButton")
+PlanetTPDropdown.Name = "PlanetTPDropdown"
+PlanetTPDropdown.Size = UDim2.new(0, 120, 0, 32)
+PlanetTPDropdown.Position = UDim2.new(0, 0, 0, 265)
+PlanetTPDropdown.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+PlanetTPDropdown.Text = "Planet: Earth ▼"
+PlanetTPDropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
+PlanetTPDropdown.Font = Enum.Font.SourceSansBold
+PlanetTPDropdown.TextSize = 12
+PlanetTPDropdown.ZIndex = 20
+PlanetTPDropdown.Parent = LeftFrame
+Instance.new("UICorner", PlanetTPDropdown).CornerRadius = UDim.new(0, 6)
+
+-- Dropdown list (opens upward)
+local PlanetTPList = Instance.new("ScrollingFrame")
+PlanetTPList.Name = "PlanetTPList"
+PlanetTPList.Size = UDim2.new(0, 120, 0, 150)
+PlanetTPList.Position = UDim2.new(0, 0, 0, 110)
+PlanetTPList.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+PlanetTPList.BorderSizePixel = 0
+PlanetTPList.ScrollBarThickness = 4
+PlanetTPList.CanvasSize = UDim2.new(0, 0, 0, #PlanetTPNames * 28)
+PlanetTPList.AutomaticCanvasSize = Enum.AutomaticSize.None
+PlanetTPList.Visible = false
+PlanetTPList.ZIndex = 30
+PlanetTPList.Parent = LeftFrame
+Instance.new("UICorner", PlanetTPList).CornerRadius = UDim.new(0, 6)
+
+local PlanetTPLayout = Instance.new("UIListLayout")
+PlanetTPLayout.Padding = UDim.new(0, 2)
+PlanetTPLayout.SortOrder = Enum.SortOrder.LayoutOrder
+PlanetTPLayout.Parent = PlanetTPList
+
+-- Toggle dropdown
+PlanetTPDropdown.MouseButton1Click:Connect(function()
+    PlanetTPList.Visible = not PlanetTPList.Visible
+end)
+
+-- Planet options
+for index, planetName in ipairs(PlanetTPNames) do
+    local option = Instance.new("TextButton")
+    option.Name = "PlanetOption_" .. tostring(index)
+    option.Size = UDim2.new(1, -5, 0, 26)
+    option.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    option.BorderSizePixel = 0
+    option.Text = planetName
+    option.TextColor3 = Color3.fromRGB(255, 255, 255)
+    option.Font = Enum.Font.SourceSans
+    option.TextSize = 12
+    option.LayoutOrder = index
+    option.ZIndex = 31
+    option.Parent = PlanetTPList
+
+    option.MouseButton1Click:Connect(function()
+        SelectedPlanet = planetName
+        PlanetTPDropdown.Text = "Planet: " .. planetName .. " ▼"
+        PlanetTPList.Visible = false
+    end)
+end
+
+-- Planet TP button
+local PlanetTPButton = Instance.new("TextButton")
+PlanetTPButton.Name = "PlanetTPButton"
+PlanetTPButton.Size = UDim2.new(0, 70, 0, 32)
+PlanetTPButton.Position = UDim2.new(0, 125, 0, 265)
+PlanetTPButton.BackgroundColor3 = Color3.fromRGB(30, 110, 180)
+PlanetTPButton.Text = "PLANET TP"
+PlanetTPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+PlanetTPButton.Font = Enum.Font.SourceSansBold
+PlanetTPButton.TextSize = 11
+PlanetTPButton.ZIndex = 20
+PlanetTPButton.Parent = LeftFrame
+Instance.new("UICorner", PlanetTPButton).CornerRadius = UDim.new(0, 6)
+
+-- Run Planet TP
+PlanetTPButton.MouseButton1Click:Connect(function()
+    if PlanetTPBusy then
+        return
+    end
+
+    PlanetTPButton.Active = false
+    PlanetTPButton.Text = "TP..."
+    PlanetTPButton.BackgroundColor3 = Color3.fromRGB(180, 110, 30)
+
+    task.spawn(function()
+        local success, err = pcall(function()
+            return runPlanetTP(SelectedPlanet)
+        end)
+
+        if success and err == true then
+            print("[PlanetTP] Hoàn thành:", SelectedPlanet)
+        else
+            warn("[PlanetTP] Thất bại:", SelectedPlanet, err)
+        end
+
+        PlanetTPButton.Text = "PLANET TP"
+        PlanetTPButton.BackgroundColor3 = Color3.fromRGB(30, 110, 180)
+        PlanetTPButton.Active = true
+    end)
+end)
+
 local RightFrame = Instance.new("Frame")
 RightFrame.Size = UDim2.new(0.5, -20, 1, -10)
 RightFrame.Position = UDim2.new(0.5, 5, 0, 5)
