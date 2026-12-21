@@ -1452,6 +1452,31 @@ local dropdownTweenInfo = TweenInfo.new(
     Enum.EasingDirection.Out
 )
 
+local PlanetTPButton
+
+local function closePlanetDropdown()
+    dropdownOpen = false
+
+    if dropdownTween then
+        dropdownTween:Cancel()
+    end
+
+    dropdownTween = TweenService:Create(
+        PlanetTPList,
+        dropdownTweenInfo,
+        {Size = UDim2.new(1, -4, 0, 0)}
+    )
+
+    dropdownTween:Play()
+
+    dropdownTween.Completed:Connect(function(state)
+        if state == Enum.PlaybackState.Completed and not dropdownOpen then
+            PlanetTPList.Visible = false
+            PlanetTPButton.Visible = true
+        end
+    end)
+end
+
 -- Planet options
 for index, planetName in ipairs(PlanetTPNames) do
     local option = Instance.new("TextButton")
