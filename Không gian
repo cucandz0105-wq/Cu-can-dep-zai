@@ -1512,7 +1512,7 @@ end)
 
 local PosNameInput = Instance.new("TextBox")
 PosNameInput.Size = UDim2.new(0, 90, 0, 35)
-PosNameInput.Position = UDim2.new(0, 0, 0, 10)
+PosNameInput.Position = UDim2.new(0, 0, 0, 40)
 PosNameInput.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
 PosNameInput.Text = ""
 PosNameInput.PlaceholderText = "Tên vị trí..."
@@ -1525,7 +1525,7 @@ Instance.new("UICorner", PosNameInput).CornerRadius = UDim.new(0, 6)
 
 local SavePosButton = Instance.new("TextButton")
 SavePosButton.Size = UDim2.new(0, 55, 0, 35)
-SavePosButton.Position = UDim2.new(0, 95, 0, 10)
+SavePosButton.Position = UDim2.new(0, 95, 0, 40)
 SavePosButton.BackgroundColor3 = Color3.fromRGB(0, 120, 200)
 SavePosButton.Text = "Lưu"
 SavePosButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -1537,7 +1537,7 @@ Instance.new("UICorner", SavePosButton).CornerRadius = UDim.new(0, 6)
 
 local DeleteAllButton = Instance.new("TextButton")
 DeleteAllButton.Size = UDim2.new(0, 55, 0, 35)
-DeleteAllButton.Position = UDim2.new(0, 155, 0, 10)
+DeleteAllButton.Position = UDim2.new(0, 155, 0, 40)
 DeleteAllButton.BackgroundColor3 = Color3.fromRGB(130, 30, 30)
 DeleteAllButton.Text = "Xóa Hết"
 DeleteAllButton.TextColor3 = Color3.fromRGB(255, 200, 200)
@@ -1549,7 +1549,7 @@ Instance.new("UICorner", DeleteAllButton).CornerRadius = UDim.new(0, 6)
 
 local PosScrollView = Instance.new("ScrollingFrame")
 PosScrollView.Size = UDim2.new(1, 0, 0, 205)
-PosScrollView.Position = UDim2.new(0, 0, 0, 55)
+PosScrollView.Position = UDim2.new(0, 0, 0, 85)
 PosScrollView.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
 PosScrollView.BorderSizePixel = 0
 PosScrollView.ScrollBarThickness = 4
