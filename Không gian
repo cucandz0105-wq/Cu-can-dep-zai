@@ -1508,20 +1508,57 @@ PlanetTPDropdown.MouseButton1Click:Connect(function()
     end
 end)
 
--- Planet options
+-- Modern Planet Options
 for index, planetName in ipairs(PlanetTPNames) do
     local option = Instance.new("TextButton")
     option.Name = "PlanetOption_" .. tostring(index)
-    option.Size = UDim2.new(1, -5, 0, 26)
-    option.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    option.Size = UDim2.new(1, -10, 0, 30)
+    option.BackgroundColor3 = Color3.fromRGB(24, 38, 62)
+    option.BackgroundTransparency = 0
     option.BorderSizePixel = 0
-    option.Text = planetName
-    option.TextColor3 = Color3.fromRGB(255, 255, 255)
-    option.Font = Enum.Font.SourceSans
-    option.TextSize = 12
+
+    option.Text = "   " .. planetName
+    option.TextColor3 = Color3.fromRGB(210, 225, 245)
+    option.Font = Enum.Font.GothamMedium
+    option.TextSize = 13
+    option.TextXAlignment = Enum.TextXAlignment.Left
+
     option.LayoutOrder = index
     option.ZIndex = 31
+    option.AutoButtonColor = false
     option.Parent = PlanetTPList
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 7)
+    corner.Parent = option
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(55, 95, 145)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.55
+    stroke.Parent = option
+
+    option.MouseEnter:Connect(function()
+        TweenService:Create(option, TweenInfo.new(
+            0.12,
+            Enum.EasingStyle.Sine,
+            Enum.EasingDirection.Out
+        ), {
+            BackgroundColor3 = Color3.fromRGB(35, 85, 135),
+            TextColor3 = Color3.fromRGB(255, 255, 255)
+        }):Play()
+    end)
+
+    option.MouseLeave:Connect(function()
+        TweenService:Create(option, TweenInfo.new(
+            0.15,
+            Enum.EasingStyle.Sine,
+            Enum.EasingDirection.Out
+        ), {
+            BackgroundColor3 = Color3.fromRGB(24, 38, 62),
+            TextColor3 = Color3.fromRGB(210, 225, 245)
+        }):Play()
+    end)
 
     option.MouseButton1Click:Connect(function()
         SelectedPlanet = planetName
