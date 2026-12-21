@@ -1043,6 +1043,37 @@ local function getCurrentPlanetPosition()
     return nearestPart and nearestPart.Position or nil
 end
 
+-- Planet TP dùng bộ tìm Shuttle riêng.
+-- Không thay đổi trạng thái bind của Farm.
+local function getNearestPlanetTPShuttle()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local rocketsFolder = Workspace:FindFirstChild("Rockets")
+
+    if not hrp or not rocketsFolder then
+        return nil
+    end
+
+    local nearestShuttle = nil
+    local minDistance = math.huge
+
+    for _, rocket in ipairs(rocketsFolder:GetChildren()) do
+        if rocket:IsA("Model")
+            and string.sub(rocket.Name, 1, 7) == "Shuttle"
+            and isValidRocketModel(rocket) then
+
+            local distance = (rocket:GetPivot().Position - hrp.Position).Magnitude
+
+            if distance < minDistance then
+                minDistance = distance
+                nearestShuttle = rocket
+            end
+        end
+    end
+
+    return nearestShuttle
+end
+
 local function runPlanetTP(planetName)
     if PlanetTPBusy then
         warn("[PlanetTP] Đang có chuyến TP khác chạy")
