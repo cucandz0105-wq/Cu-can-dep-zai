@@ -987,25 +987,25 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Kiểm tra lại trước khi xử lý Shuttle
+    -- Kiểm tra lại Shuttle
     if _G.FrozenRocketModel ~= rocket then
         warn("[PlanetTP] Shuttle đóng băng đã thay đổi")
         return false
     end
 
--- Nếu đã có chuyến tiếp theo, giữ Shuttle ở trạng thái Freeze.
-if PlanetTPQueuedPlanet then
-    print("[PlanetTP] Có chuyến tiếp theo, giữ Shuttle Freeze")
+    -- Có chuyến tiếp theo: giữ nguyên Freeze
+    if PlanetTPQueuedPlanet then
+        print("[PlanetTP] Có chuyến tiếp theo, giữ Shuttle Freeze")
+        return true
+    end
+
+    -- Không có chuyến tiếp theo: nâng và giải phóng
+    local currentPivot = rocket:GetPivot()
+    rocket:PivotTo(currentPivot + Vector3.new(0, 10000, 0))
+
+    Api.unfreezeRocketClient()
+
     return true
-end
-
--- Không có chuyến tiếp theo: nâng và giải phóng Shuttle.
-local currentPivot = rocket:GetPivot()
-rocket:PivotTo(currentPivot + Vector3.new(0, 10000, 0))
-
-Api.unfreezeRocketClient()
-
-return true
 end
 
 local function getCurrentPlanetPosition()
@@ -1061,16 +1061,17 @@ local function runPlanetTP(planetName)
         return false
     end
 
+    -- Chỉ chặn nếu Shuttle đang Freeze là một tàu khác
     if _G.FrozenRocketModel and _G.FrozenRocketModel ~= rocket then
-    warn("[PlanetTP] Đang có Shuttle khác bị đóng băng")
-    return false
-end
+        warn("[PlanetTP] Đang có Shuttle khác bị đóng băng")
+        return false
+    end
 
     PlanetTPBusy = true
 
     local success, result = pcall(function()
 
-        -- Bước 1: Đưa Shuttle đến trước mặt và lên tàu.
+        -- Bước 1: Chuẩn bị Shuttle và lên tàu
         if not planetTPPrepareShuttle(rocket) then
             return false
         end
@@ -1082,7 +1083,7 @@ end
             return false
         end
 
-        -- Bước 2: Thoát khỏi hành tinh hiện tại.
+        -- Bước 2: Thoát khỏi hành tinh hiện tại
         local currentPlanetPos = getCurrentPlanetPosition()
 
         if not planetTPLeaveCurrentPlanet(
@@ -1092,7 +1093,7 @@ end
             return false
         end
 
-        -- Bước 3: Chờ hành tinh đích được tải vào client.
+        -- Bước 3: Chờ hành tinh đích được tải
         warn("[PlanetTP] Đang tìm vị trí hành tinh đích...")
 
         local destPos = nil
@@ -1118,23 +1119,40 @@ end
             return false
         end
 
-        -- Bước 4: TP Shuttle đến hành tinh đích.
+        -- Bước 4: TP Shuttle đến hành tinh đích
         if not planetTPTeleportShuttle(rocket, destPos) then
             return false
         end
 
-        -- Bước 5: Chờ rồi gọi GetOut.
+        -- Bước 5: GetOut và xử lý Freeze
         return planetTPExitShuttle(rocket)
     end)
 
+    -- Kết thúc chuyến hiện tại
     PlanetTPBusy = false
 
-    if not success then
-        warn("[PlanetTP] Lỗi:", result)
-        return false
+    -- Chỉ lấy chuyến tiếp theo nếu chuyến hiện tại thành công
+    if success and result == true then
+        local queuedPlanet = PlanetTPQueuedPlanet
+        PlanetTPQueuedPlanet = nil
+
+        if queuedPlanet then
+            print("[PlanetTP] Bắt đầu chuyến tiếp theo:", queuedPlanet)
+
+            task.defer(function()
+                runPlanetTP(queuedPlanet)
+            end)
+        end
+    else
+        -- Chuyến thất bại: hủy hàng đợi
+        PlanetTPQueuedPlanet = nil
+
+        if not success then
+            warn("[PlanetTP] Lỗi:", result)
+        end
     end
 
-    return result == true
+    return success and result == true
 end
 
 -- =====================================================================
