@@ -1385,6 +1385,13 @@ SpeedInput.ZIndex = 4
 SpeedInput.Parent = LeftFrame
 Instance.new("UICorner", SpeedInput).CornerRadius = UDim.new(0, 6)
 
+local RightFrame = Instance.new("Frame")
+RightFrame.Size = UDim2.new(0.5, -20, 1, -10)
+RightFrame.Position = UDim2.new(0.5, 5, 0, 5)
+RightFrame.BackgroundTransparency = 1
+RightFrame.ZIndex = 3
+RightFrame.Parent = Tab1Container
+
 -- ================= PLANET TP UI =================
 
 local PlanetTPNames = {
@@ -1410,7 +1417,7 @@ PlanetTPDropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
 PlanetTPDropdown.Font = Enum.Font.SourceSansBold
 PlanetTPDropdown.TextSize = 12
 PlanetTPDropdown.ZIndex = 20
-PlanetTPDropdown.Parent = LeftFrame
+PlanetTPDropdown.Parent = RightFrame
 Instance.new("UICorner", PlanetTPDropdown).CornerRadius = UDim.new(0, 6)
 
 -- Dropdown list (opens upward)
@@ -1425,7 +1432,7 @@ PlanetTPList.CanvasSize = UDim2.new(0, 0, 0, #PlanetTPNames * 28)
 PlanetTPList.AutomaticCanvasSize = Enum.AutomaticSize.None
 PlanetTPList.Visible = false
 PlanetTPList.ZIndex = 30
-PlanetTPList.Parent = LeftFrame
+PlanetTPList.Parent = RightFrame
 Instance.new("UICorner", PlanetTPList).CornerRadius = UDim.new(0, 6)
 
 local PlanetTPLayout = Instance.new("UIListLayout")
@@ -1471,7 +1478,7 @@ PlanetTPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 PlanetTPButton.Font = Enum.Font.SourceSansBold
 PlanetTPButton.TextSize = 11
 PlanetTPButton.ZIndex = 20
-PlanetTPButton.Parent = LeftFrame
+PlanetTPButton.Parent = RightFrame
 Instance.new("UICorner", PlanetTPButton).CornerRadius = UDim.new(0, 6)
 
 -- Run Planet TP
@@ -1502,13 +1509,6 @@ PlanetTPButton.MouseButton1Click:Connect(function()
         PlanetTPButton.Active = true
     end)
 end)
-
-local RightFrame = Instance.new("Frame")
-RightFrame.Size = UDim2.new(0.5, -20, 1, -10)
-RightFrame.Position = UDim2.new(0.5, 5, 0, 5)
-RightFrame.BackgroundTransparency = 1
-RightFrame.ZIndex = 3
-RightFrame.Parent = Tab1Container
 
 local PosNameInput = Instance.new("TextBox")
 PosNameInput.Size = UDim2.new(0, 90, 0, 35)
