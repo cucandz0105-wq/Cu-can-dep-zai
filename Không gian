@@ -1563,6 +1563,42 @@ UIListLayout.Parent = PosScrollView
 UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout.Padding = UDim.new(0, 4)
 
+-- TP MODE SWITCH
+local TPMode = "Saved"
+
+local TPModeSwitchBtn = Instance.new("TextButton")
+TPModeSwitchBtn.Name = "TPModeSwitchBtn"
+TPModeSwitchBtn.Size = UDim2.new(1, 0, 0, 30)
+TPModeSwitchBtn.Position = UDim2.new(0, 0, 0, 0)
+TPModeSwitchBtn.BackgroundColor3 = Color3.fromRGB(65, 75, 100)
+TPModeSwitchBtn.Text = "Chế độ: Saved Position  ⇄  Planet TP"
+TPModeSwitchBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TPModeSwitchBtn.Font = Enum.Font.SourceSansBold
+TPModeSwitchBtn.TextSize = 12
+TPModeSwitchBtn.ZIndex = 10
+TPModeSwitchBtn.Parent = RightFrame
+Instance.new("UICorner", TPModeSwitchBtn).CornerRadius = UDim.new(0, 6)
+
+local function UpdateTPMode()
+    local savedMode = TPMode == "Saved"
+
+    PosNameInput.Visible = savedMode
+    SavePosButton.Visible = savedMode
+    DeleteAllButton.Visible = savedMode
+    PosScrollView.Visible = savedMode
+
+    PlanetTPDropdown.Visible = not savedMode
+    PlanetTPButton.Visible = not savedMode
+    PlanetTPList.Visible = false
+end
+
+TPModeSwitchBtn.MouseButton1Click:Connect(function()
+    TPMode = TPMode == "Saved" and "Planet" or "Saved"
+    UpdateTPMode()
+end)
+
+UpdateTPMode()
+
 -- ---------------- TAB 2: CHỨC NĂNG FARM ----------------
 local Tab2Container = Instance.new("Frame")
 Tab2Container.Name = "Tab2Container"
