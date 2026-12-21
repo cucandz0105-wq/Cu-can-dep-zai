@@ -982,26 +982,24 @@ local function runPlanetTP(planetName)
     PlanetTPBusy = true
 
     local success, result = pcall(function()
-        -- Chuẩn bị Shuttle và đưa nhân vật lên tàu
         if not planetTPPrepareShuttle(rocket) then
             return false
         end
 
-        -- Kiểm tra lại đúng Shuttle
-        if not Api.isSeatedInRocket(rocket) then
-            warn("[PlanetTP] Chưa xác nhận được ghế")
+        if not isValidRocketModel(rocket)
+            or not Api.isSeatedInRocket(rocket) then
+            warn("[PlanetTP] Chưa xác nhận được ghế trên Shuttle")
             return false
         end
 
-        -- Dịch chuyển đến hành tinh
         if not planetTPTeleportShuttle(rocket, destPos) then
             return false
         end
 
-        -- Chờ, GetOut, xác nhận và xử lý Shuttle
         return planetTPExitShuttle(rocket)
     end)
 
+    -- Luôn trả trạng thái Busy về false sau khi pcall kết thúc
     PlanetTPBusy = false
 
     if not success then
