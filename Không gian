@@ -764,7 +764,7 @@ local function getPlanetDestination(planetName)
         or planetName == "Neptune"
         or planetName == "Saturn"
         or planetName == "Planet X" then
-        H = 200
+        H = 500
     end
 
     return targetPrimary.Position + Vector3.new(0, H, 0)
