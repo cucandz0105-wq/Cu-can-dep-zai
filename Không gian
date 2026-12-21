@@ -1477,6 +1477,29 @@ local function closePlanetDropdown()
     end)
 end
 
+PlanetTPDropdown.MouseButton1Click:Connect(function()
+    if dropdownOpen then
+        closePlanetDropdown()
+    else
+        dropdownOpen = true
+
+        if dropdownTween then
+            dropdownTween:Cancel()
+        end
+
+        PlanetTPButton.Visible = false
+        PlanetTPList.Visible = true
+
+        dropdownTween = TweenService:Create(
+            PlanetTPList,
+            dropdownTweenInfo,
+            {Size = UDim2.new(1, -4, 0, 150)}
+        )
+
+        dropdownTween:Play()
+    end
+end)
+
 -- Planet options
 for index, planetName in ipairs(PlanetTPNames) do
     local option = Instance.new("TextButton")
@@ -1495,12 +1518,12 @@ for index, planetName in ipairs(PlanetTPNames) do
     option.MouseButton1Click:Connect(function()
         SelectedPlanet = planetName
         PlanetTPDropdown.Text = "Planet: " .. planetName .. " ▼"
-        PlanetTPList.Visible = false
+        closePlanetDropdown()
     end)
 end
 
 -- Planet TP button
-local PlanetTPButton = Instance.new("TextButton")
+PlanetTPButton = Instance.new("TextButton")
 PlanetTPButton.Name = "PlanetTPButton"
 PlanetTPButton.Size = UDim2.new(1, -4, 0, 32)
 PlanetTPButton.Position = UDim2.new(0, 0, 0, 80)
