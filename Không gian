@@ -1471,7 +1471,7 @@ end
 local PlanetTPButton = Instance.new("TextButton")
 PlanetTPButton.Name = "PlanetTPButton"
 PlanetTPButton.Size = UDim2.new(0, 70, 0, 32)
-PlanetTPButton.Position = UDim2.new(0, 125, 0, 40)
+PlanetTPButton.Position = UDim2.new(0, 0, 0, 80)
 PlanetTPButton.BackgroundColor3 = Color3.fromRGB(30, 110, 180)
 PlanetTPButton.Text = "PLANET TP"
 PlanetTPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
