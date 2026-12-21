@@ -891,6 +891,51 @@ local function planetTPTeleportShuttle(rocket, destPos)
     return false
 end
 
+local function planetTPLeaveCurrentPlanet(rocket, planetPos)
+    if not isValidRocketModel(rocket)
+        or not Api.isSeatedInRocket(rocket) then
+
+        warn("[PlanetTP] Không thể thoát hành tinh: chưa ngồi trên Shuttle")
+        return false
+    end
+
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+
+    local basePos =
+        (hrp and hrp.Position)
+        or rocket:GetPivot().Position
+
+    -- Giữ nguyên cách tính hướng thoát của Farm.
+    local awayDir = Vector3.new(0, 1, 0)
+
+    if planetPos then
+        local delta = basePos - planetPos
+
+        if delta.Magnitude > 1 then
+            awayDir = delta.Unit
+        end
+    end
+
+    local escapePos =
+        basePos
+        + awayDir * 700
+        + Vector3.new(0, 250, 0)
+
+    warn("[PlanetTP] Đang rời hành tinh hiện tại...")
+
+    -- Dùng helper Planet TP, không gọi hàm Farm bị khóa.
+    if not planetTPTeleportShuttle(rocket, escapePos) then
+        warn("[PlanetTP] Không thể thoát khỏi hành tinh hiện tại")
+        return false
+    end
+
+    task.wait(0.35)
+
+    return isValidRocketModel(rocket)
+        and Api.isSeatedInRocket(rocket)
+end
+
 local function planetTPExitShuttle(rocket)
     if not isValidRocketModel(rocket) then
         warn("[PlanetTP] Shuttle không hợp lệ")
@@ -949,13 +994,47 @@ end
 
 local PlanetTPBusy = false
 
+local function getCurrentPlanetPosition()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local planets = Workspace:FindFirstChild("Planets")
+
+    if not hrp or not planets then
+        return nil
+    end
+
+    local nearestPart = nil
+    local nearestDistance = math.huge
+
+    for _, planet in ipairs(planets:GetChildren()) do
+        local part = nil
+
+        if planet:IsA("Model") then
+            part = planet.PrimaryPart
+                or planet:FindFirstChildWhichIsA("BasePart", true)
+        elseif planet:IsA("BasePart") then
+            part = planet
+        end
+
+        if part then
+            local distance = (hrp.Position - part.Position).Magnitude
+
+            if distance < nearestDistance then
+                nearestDistance = distance
+                nearestPart = part
+            end
+        end
+    end
+
+    return nearestPart and nearestPart.Position or nil
+end
+
 local function runPlanetTP(planetName)
     if PlanetTPBusy then
         warn("[PlanetTP] Đang có chuyến TP khác chạy")
         return false
     end
 
-    -- Không chạy chung với Farm
     if _G.AutoFarmUmbriel then
         warn("[PlanetTP] Hãy tắt Farm trước")
         return false
@@ -973,33 +1052,67 @@ local function runPlanetTP(planetName)
         return false
     end
 
-    local destPos = getPlanetDestination(planetName)
-
-    if not destPos then
-        return false
-    end
-
     PlanetTPBusy = true
 
     local success, result = pcall(function()
+
+        -- Bước 1: Đưa Shuttle đến trước mặt và lên tàu.
         if not planetTPPrepareShuttle(rocket) then
             return false
         end
 
         if not isValidRocketModel(rocket)
             or not Api.isSeatedInRocket(rocket) then
+
             warn("[PlanetTP] Chưa xác nhận được ghế trên Shuttle")
             return false
         end
 
+        -- Bước 2: Thoát khỏi hành tinh hiện tại.
+        local currentPlanetPos = getCurrentPlanetPosition()
+
+        if not planetTPLeaveCurrentPlanet(
+            rocket,
+            currentPlanetPos
+        ) then
+            return false
+        end
+
+        -- Bước 3: Chờ hành tinh đích được tải vào client.
+        warn("[PlanetTP] Đang tìm vị trí hành tinh đích...")
+
+        local destPos = nil
+        local startTime = os.clock()
+
+        while os.clock() - startTime < 20 do
+            if not isValidRocketModel(rocket)
+                or not Api.isSeatedInRocket(rocket) then
+                return false
+            end
+
+            destPos = getPlanetDestination(planetName)
+
+            if destPos then
+                break
+            end
+
+            task.wait(0.5)
+        end
+
+        if not destPos then
+            warn("[PlanetTP] Không lấy được vị trí thật của hành tinh đích")
+            return false
+        end
+
+        -- Bước 4: TP Shuttle đến hành tinh đích.
         if not planetTPTeleportShuttle(rocket, destPos) then
             return false
         end
 
+        -- Bước 5: Chờ rồi gọi GetOut.
         return planetTPExitShuttle(rocket)
     end)
 
-    -- Luôn trả trạng thái Busy về false sau khi pcall kết thúc
     PlanetTPBusy = false
 
     if not success then
