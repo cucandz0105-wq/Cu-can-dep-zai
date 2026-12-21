@@ -942,6 +942,71 @@ local function planetTPExitShuttle(rocket)
     return true
 end
 
+local PlanetTPBusy = false
+
+local function runPlanetTP(planetName)
+    if PlanetTPBusy then
+        warn("[PlanetTP] Đang có chuyến TP khác chạy")
+        return false
+    end
+
+    -- Không chạy chung với Farm
+    if _G.AutoFarmUmbriel then
+        warn("[PlanetTP] Hãy tắt Farm trước")
+        return false
+    end
+
+    local rocket = Api.getClientRocket()
+
+    if not isValidRocketModel(rocket) then
+        warn("[PlanetTP] Không tìm thấy Shuttle")
+        return false
+    end
+
+    if _G.FrozenRocketModel then
+        warn("[PlanetTP] Đang có Shuttle khác bị đóng băng")
+        return false
+    end
+
+    local destPos = getPlanetDestination(planetName)
+
+    if not destPos then
+        return false
+    end
+
+    PlanetTPBusy = true
+
+    local success, result = pcall(function()
+        -- Chuẩn bị Shuttle và đưa nhân vật lên tàu
+        if not planetTPPrepareShuttle(rocket) then
+            return false
+        end
+
+        -- Kiểm tra lại đúng Shuttle
+        if not Api.isSeatedInRocket(rocket) then
+            warn("[PlanetTP] Chưa xác nhận được ghế")
+            return false
+        end
+
+        -- Dịch chuyển đến hành tinh
+        if not planetTPTeleportShuttle(rocket, destPos) then
+            return false
+        end
+
+        -- Chờ, GetOut, xác nhận và xử lý Shuttle
+        return planetTPExitShuttle(rocket)
+    end)
+
+    PlanetTPBusy = false
+
+    if not success then
+        warn("[PlanetTP] Lỗi:", result)
+        return false
+    end
+
+    return result == true
+end
+
 -- =====================================================================
 -- UI BUILD (WITH TOP-LEFT TAB SWITCHER: TAB 1 CHỨC NĂNG | TAB 2 FARM)
 -- =====================================================================
