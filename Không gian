@@ -1085,7 +1085,7 @@ local function runPlanetTP(planetName)
         return false
     end
 
-    local rocket = Api.getClientRocket()
+    local rocket = getNearestPlanetTPShuttle()
 
     if not isValidRocketModel(rocket) then
         warn("[PlanetTP] Không tìm thấy Shuttle")
