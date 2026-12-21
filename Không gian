@@ -257,11 +257,17 @@ end
 end
 
 function Api.freezeRocketClient(rocket, noclip)
-    if frozenRocket then
-    Api.unfreezeRocketClient()
-end
+    if not isValidRocketModel(rocket) then return end
 
-if not isValidRocketModel(rocket) then return end
+    if frozenRocket == rocket then
+        -- Đúng tàu đang Freeze: giữ nguyên trạng thái và dữ liệu gốc.
+        return
+    end
+
+    if frozenRocket then
+        -- Chọn tàu khác: khôi phục tàu cũ trước.
+        Api.unfreezeRocketClient()
+    end
 
     frozenRocket = rocket
     _G.FrozenRocketModel = rocket
@@ -1047,10 +1053,10 @@ local function runPlanetTP(planetName)
         return false
     end
 
-    if _G.FrozenRocketModel then
-        warn("[PlanetTP] Đang có Shuttle khác bị đóng băng")
-        return false
-    end
+    if _G.FrozenRocketModel and _G.FrozenRocketModel ~= rocket then
+    warn("[PlanetTP] Đang có Shuttle khác bị đóng băng")
+    return false
+end
 
     PlanetTPBusy = true
 
