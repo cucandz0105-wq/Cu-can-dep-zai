@@ -770,6 +770,111 @@ local function getPlanetDestination(planetName)
     return targetPrimary.Position + Vector3.new(0, H, 0)
 end
 
+-- Planet TP Freeze riêng, không dùng trạng thái Freeze của Farm.
+local PlanetTPFrozenRocketModel = nil
+local PlanetTPSavedRocketState = nil
+local PlanetTPFreezeConn = nil
+
+local function freezePlanetTPShuttle(rocket, noclip)
+    if not isValidRocketModel(rocket) then
+        return false
+    end
+
+    if PlanetTPFrozenRocketModel == rocket then
+        return true
+    end
+
+    if PlanetTPFrozenRocketModel then
+        warn("[PlanetTP] Đang có Shuttle khác được Freeze")
+        return false
+    end
+
+    PlanetTPFrozenRocketModel = rocket
+    PlanetTPSavedRocketState = {}
+
+    for _, desc in ipairs(rocket:GetDescendants()) do
+        if desc:IsA("BasePart") then
+            PlanetTPSavedRocketState[desc] = {
+                Anchored = desc.Anchored,
+                CanCollide = desc.CanCollide
+            }
+
+            desc.Anchored = true
+            desc.AssemblyLinearVelocity = Vector3.zero
+            desc.AssemblyAngularVelocity = Vector3.zero
+
+            if noclip then
+                desc.CanCollide = false
+            end
+
+        elseif desc:IsA("LinearVelocity")
+            or desc:IsA("AngularVelocity")
+            or desc:IsA("AlignOrientation") then
+
+            PlanetTPSavedRocketState[desc] = desc.Enabled
+            desc.Enabled = false
+        end
+    end
+
+    PlanetTPFreezeConn = RunService.Heartbeat:Connect(function()
+        if not isValidRocketModel(rocket) then
+            return
+        end
+
+        for _, desc in ipairs(rocket:GetDescendants()) do
+            if desc:IsA("BasePart") then
+                if not desc.Anchored then
+                    desc.Anchored = true
+                end
+
+                if noclip and desc.CanCollide then
+                    desc.CanCollide = false
+                end
+
+                desc.AssemblyLinearVelocity = Vector3.zero
+                desc.AssemblyAngularVelocity = Vector3.zero
+
+            elseif desc:IsA("LinearVelocity")
+                or desc:IsA("AngularVelocity")
+                or desc:IsA("AlignOrientation") then
+
+                if desc.Enabled then
+                    desc.Enabled = false
+                end
+            end
+        end
+    end)
+
+    return true
+end
+
+local function unfreezePlanetTPShuttle()
+    if PlanetTPFreezeConn then
+        PlanetTPFreezeConn:Disconnect()
+        PlanetTPFreezeConn = nil
+    end
+
+    if PlanetTPSavedRocketState then
+        for obj, oldValue in pairs(PlanetTPSavedRocketState) do
+            if obj and obj.Parent then
+                if obj:IsA("BasePart") and type(oldValue) == "table" then
+                    obj.Anchored = oldValue.Anchored
+                    obj.CanCollide = oldValue.CanCollide
+
+                elseif obj:IsA("LinearVelocity")
+                    or obj:IsA("AngularVelocity")
+                    or obj:IsA("AlignOrientation") then
+
+                    obj.Enabled = oldValue
+                end
+            end
+        end
+    end
+
+    PlanetTPFrozenRocketModel = nil
+    PlanetTPSavedRocketState = nil
+end
+
 local function planetTPPrepareShuttle(rocket)
     if not isValidRocketModel(rocket) then
         warn("[PlanetTP] Shuttle không hợp lệ")
@@ -784,26 +889,23 @@ local function planetTPPrepareShuttle(rocket)
         return false
     end
 
-    -- Đóng băng đúng Shuttle được chọn
-    Api.freezeRocketClient(rocket, false)
+    if not freezePlanetTPShuttle(rocket, false) then
+        warn("[PlanetTP] Không thể Freeze Shuttle")
+        return false
+    end
 
-    -- Tính vị trí trước mặt nhân vật
     local frontPos =
         hrp.Position
         + hrp.CFrame.LookVector * 15
         + Vector3.new(0, 7.5, 0)
 
-    -- Giữ nguyên hướng Shuttle
     local oldPivot = rocket:GetPivot()
     local rotation = oldPivot - oldPivot.Position
 
-    -- Kéo Shuttle đến trước mặt
     rocket:PivotTo(CFrame.new(frontPos) * rotation)
 
-    -- Chờ Shuttle ổn định
     task.wait(2)
 
-    -- TP nhân vật lên Shuttle, mỗi lần cách nhau 1 giây
     local startTime = os.clock()
 
     while isValidRocketModel(rocket)
@@ -833,7 +935,6 @@ local function planetTPPrepareShuttle(rocket)
         task.wait(1)
     end
 
-    -- Xác nhận lần cuối
     if isValidRocketModel(rocket)
         and Api.isSeatedInRocket(rocket) then
         return true
@@ -952,7 +1053,6 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Chờ 4 giây sau khi đến hành tinh
     task.wait(4)
 
     if not Api.isSeatedInRocket(rocket) then
@@ -960,13 +1060,11 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Xác nhận đúng Shuttle đang được đóng băng
-    if _G.FrozenRocketModel ~= rocket then
-        warn("[PlanetTP] Không khớp Shuttle đang đóng băng")
+    if PlanetTPFrozenRocketModel ~= rocket then
+        warn("[PlanetTP] Không khớp Shuttle Planet TP đang Freeze")
         return false
     end
 
-    -- Gọi cơ chế GetOut của game
     local requested = Api.invokeGetOut()
 
     if not requested then
@@ -974,50 +1072,45 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Chờ game xử lý
     task.wait(4)
 
     if not isValidRocketModel(rocket) then
         return false
     end
 
-    -- Xác nhận nhân vật đã rời Shuttle
     if Api.isSeatedInRocket(rocket) then
         warn("[PlanetTP] GetOut thất bại, tiếp tục giữ Shuttle đóng băng")
         return false
     end
 
--- Cắt dây nối sau khi GetOut thành công
-local ropeEvent = game:GetService("ReplicatedStorage")
-    :WaitForChild("Events")
-    :WaitForChild("CommonFunction")
+    -- Cắt dây nối sau khi GetOut thành công.
+    local ropeEvent = game:GetService("ReplicatedStorage")
+        :WaitForChild("Events")
+        :WaitForChild("CommonFunction")
 
-local cutSuccess, cutError = pcall(function()
-    ropeEvent:InvokeServer("ropeCut", {})
-end)
+    local cutSuccess, cutError = pcall(function()
+        ropeEvent:InvokeServer("ropeCut", {})
+    end)
 
-if not cutSuccess then
-    warn("[PlanetTP] Cắt dây thất bại:", cutError)
-    return false
-end
-
-    -- Kiểm tra lại Shuttle
-    if _G.FrozenRocketModel ~= rocket then
-        warn("[PlanetTP] Shuttle đóng băng đã thay đổi")
+    if not cutSuccess then
+        warn("[PlanetTP] Cắt dây thất bại:", cutError)
         return false
     end
 
-    -- Có chuyến tiếp theo: giữ nguyên Freeze
+    if PlanetTPFrozenRocketModel ~= rocket then
+        warn("[PlanetTP] Shuttle Planet TP đã thay đổi")
+        return false
+    end
+
     if PlanetTPQueuedPlanet then
         print("[PlanetTP] Có chuyến tiếp theo, giữ Shuttle Freeze")
         return true
     end
 
-    -- Không có chuyến tiếp theo: nâng và giải phóng
     local currentPivot = rocket:GetPivot()
     rocket:PivotTo(currentPivot + Vector3.new(0, 10000, 0))
 
-    Api.unfreezeRocketClient()
+    unfreezePlanetTPShuttle()
 
     return true
 end
