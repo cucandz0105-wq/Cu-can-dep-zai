@@ -1083,28 +1083,9 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Cắt dây nối sau khi GetOut thành công.
-    local ropeEvent = game:GetService("ReplicatedStorage")
-        :WaitForChild("Events")
-        :WaitForChild("CommonFunction")
-
-    local cutSuccess, cutError = pcall(function()
-        ropeEvent:InvokeServer("ropeCut", {})
-    end)
-
-    if not cutSuccess then
-        warn("[PlanetTP] Cắt dây thất bại:", cutError)
-        return false
-    end
-
     if PlanetTPFrozenRocketModel ~= rocket then
         warn("[PlanetTP] Shuttle Planet TP đã thay đổi")
         return false
-    end
-
-    if PlanetTPQueuedPlanet then
-        print("[PlanetTP] Có chuyến tiếp theo, giữ Shuttle Freeze")
-        return true
     end
 
     local currentPivot = rocket:GetPivot()
@@ -1112,6 +1093,7 @@ local function planetTPExitShuttle(rocket)
 
     unfreezePlanetTPShuttle()
 
+    print("[PlanetTP] Hoàn thành chuyến TP, đã Unfreeze Shuttle")
     return true
 end
 
