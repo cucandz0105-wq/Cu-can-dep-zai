@@ -905,9 +905,9 @@ local function planetTPPrepareShuttle(rocket)
 
     -- Đóng băng đúng Shuttle được chọn
     if not planetTPFreezeShuttle(rocket) then
-    warn("[PlanetTP] Không thể Freeze Shuttle")
-    return false
-end
+        warn("[PlanetTP] Không thể Freeze Shuttle")
+        return false
+    end
 
     -- Tính vị trí trước mặt nhân vật
     local frontPos =
@@ -925,21 +925,22 @@ end
     -- Chờ Shuttle ổn định
     task.wait(2)
 
- -- Chờ người chơi tự lên đúng Shuttle
-local startTime = os.clock()
+    -- Chờ người chơi tự lên đúng Shuttle
+    local startTime = os.clock()
 
-while isValidRocketModel(rocket)
-    and os.clock() - startTime < 30 do
+    while isValidRocketModel(rocket)
+        and os.clock() - startTime < 30 do
 
-    if Api.isSeatedInRocket(rocket) then
-        return true
+        if Api.isSeatedInRocket(rocket) then
+            return true
+        end
+
+        task.wait(0.1)
     end
 
-    task.wait(0.1)
+    warn("[PlanetTP] Người chơi chưa lên Shuttle")
+    return false
 end
-
-warn("[PlanetTP] Người chơi chưa lên Shuttle")
-return false
 
 local function planetTPTeleportShuttle(rocket, destPos)
     if not destPos or not isValidRocketModel(rocket) then
