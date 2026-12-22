@@ -925,45 +925,21 @@ end
     -- Chờ Shuttle ổn định
     task.wait(2)
 
-    -- TP nhân vật lên Shuttle, mỗi lần cách nhau 1 giây
-    local startTime = os.clock()
+ -- Chờ người chơi tự lên đúng Shuttle
+local startTime = os.clock()
 
-    while isValidRocketModel(rocket)
-        and os.clock() - startTime < 12 do
+while isValidRocketModel(rocket)
+    and os.clock() - startTime < 30 do
 
-        if Api.isSeatedInRocket(rocket) then
-            return true
-        end
-
-        if Api.getSeatedModel() then
-            warn("[PlanetTP] Nhân vật đang ngồi trên tàu khác")
-            return false
-        end
-
-        char = LocalPlayer.Character
-        hrp = char and char:FindFirstChild("HumanoidRootPart")
-
-        local targetPos = Api.getRocketHalfBackPos(rocket)
-
-        if not hrp or not targetPos then
-            return false
-        end
-
-        hrp.AssemblyLinearVelocity = Vector3.zero
-        hrp.CFrame = CFrame.new(targetPos)
-
-        task.wait(1)
-    end
-
-    -- Xác nhận lần cuối
-    if isValidRocketModel(rocket)
-        and Api.isSeatedInRocket(rocket) then
+    if Api.isSeatedInRocket(rocket) then
         return true
     end
 
-    warn("[PlanetTP] Không thể lên Shuttle")
-    return false
+    task.wait(0.1)
 end
+
+warn("[PlanetTP] Người chơi chưa lên Shuttle")
+return false
 
 local function planetTPTeleportShuttle(rocket, destPos)
     if not destPos or not isValidRocketModel(rocket) then
