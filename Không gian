@@ -1242,13 +1242,7 @@ end
 
 local planetTPFolder = Workspace:FindFirstChild("Rockets")
 
-print("[PlanetTP-Debug] Folder:", planetTPFolder)
-
-if planetTPFolder then
-    for _, obj in ipairs(planetTPFolder:GetChildren()) do
-        print("[PlanetTP-Debug] Tìm thấy:", obj.Name, obj.ClassName)
-    end
-end
+print("[PlanetTP-Debug] Tìm thấy:", obj.Name, obj.ClassName, "Hợp lệ:", isValidRocketModel(obj))
 
 if planetTPFolder then
     planetTPFolder.ChildAdded:Connect(trackPlanetTPShuttle)
