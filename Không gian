@@ -1146,11 +1146,26 @@ end
 -- Planet TP có bộ quản lý Shuttle riêng, không can thiệp Farm.
 local PlanetTPBoundShuttle = nil
 local PlanetTPBoundSpawnPos = nil
-local PlanetTPReferenceSpawnPos = nil
+
+-- Tọa độ spawn gốc đã xác nhận.
+local PlanetTPReferenceSpawnPos = Vector3.new(
+    -3298.232666015625,
+    45.5761833190918,
+    -1409.7532958984375
+)
+
+-- Lưu tọa độ lúc mỗi Shuttle xuất hiện.
 local PlanetTPSpawnPositions = setmetatable({}, {__mode = "k"})
 
+-- Nhận diện Shuttle có ID, ví dụ Shuttle273.
+local function isPlanetTPShuttle(rocket)
+    return rocket:IsA("Model")
+        and string.match(rocket.Name, "^Shuttle%d+$") ~= nil
+end
+
+-- Ghi nhận Shuttle mới.
 local function trackPlanetTPShuttle(rocket)
-    if not rocket:IsA("Model") or rocket.Name ~= "Shuttle" then
+    if not isPlanetTPShuttle(rocket) then
         return
     end
 
@@ -1165,106 +1180,113 @@ local function trackPlanetTPShuttle(rocket)
     end
 
     local spawnPos = rocket:GetPivot().Position
-
     PlanetTPSpawnPositions[rocket] = spawnPos
 
-    -- Shuttle Earth đầu tiên làm tọa độ mốc riêng của Planet TP.
-    if not PlanetTPReferenceSpawnPos then
-        PlanetTPReferenceSpawnPos = spawnPos
-        print("[PlanetTP] Đã tạo tọa độ mốc riêng:", spawnPos)
-    end
+    local distance = (spawnPos - PlanetTPReferenceSpawnPos).Magnitude
 
-    print("[PlanetTP] Ghi nhận Shuttle mới:", rocket)
+    print("[PlanetTP] Shuttle mới:", rocket.Name)
+    print("[PlanetTP] Tọa độ:", spawnPos)
+    print("[PlanetTP] Khoảng cách tới mốc:", distance)
 end
 
+-- Tìm và quản lý Shuttle riêng của Planet TP.
 local function getNearestPlanetTPShuttle()
     local rocketsFolder = Workspace:FindFirstChild("Rockets")
 
     if not rocketsFolder then
+        warn("[PlanetTP] Không tìm thấy Workspace.Rockets")
         return nil
     end
 
--- Tọa độ Shuttle spawn gốc đã xác nhận.
-PlanetTPReferenceSpawnPos = Vector3.new(
-    -3298.232666015625,
-    45.5761833190918,
-    -1409.7532958984375
-)
+    if typeof(PlanetTPReferenceSpawnPos) ~= "Vector3" then
+        warn("[PlanetTP] Tọa độ mốc không hợp lệ")
+        return nil
+    end
 
-print("[PlanetTP] Tọa độ mốc:", PlanetTPReferenceSpawnPos)
-
-
-    -- Ưu tiên Shuttle mới xuất hiện trong bán kính 50 studs
-    -- tính từ tọa độ mốc riêng của Planet TP.
+    -- Ưu tiên Shuttle mới spawn trong phạm vi 50 studs.
     for _, rocket in ipairs(rocketsFolder:GetChildren()) do
-        if rocket:IsA("Model")
-            and rocket.Name == "Shuttle"
-            and isValidRocketModel(rocket) then
+        if isPlanetTPShuttle(rocket)
+            and isValidRocketModel(rocket)
+            and rocket ~= PlanetTPBoundShuttle then
 
             local spawnPos = PlanetTPSpawnPositions[rocket]
 
-            if spawnPos
-                and (spawnPos - PlanetTPReferenceSpawnPos).Magnitude <= 50
-                and rocket ~= PlanetTPBoundShuttle then
+            if spawnPos then
+                local distance =
+                    (spawnPos - PlanetTPReferenceSpawnPos).Magnitude
 
-                PlanetTPBoundShuttle = rocket
-                PlanetTPBoundSpawnPos = spawnPos
+                if distance <= 50 then
+                    PlanetTPBoundShuttle = rocket
+                    PlanetTPBoundSpawnPos = spawnPos
 
-                print("[PlanetTP] Đã chuyển sang Shuttle mới:", rocket)
-                return rocket
+                    print("[PlanetTP] Đã chuyển sang Shuttle:", rocket.Name)
+                    print("[PlanetTP] Khoảng cách:", distance)
+
+                    return rocket
+                end
             end
         end
     end
 
     -- Giữ nguyên Shuttle đã bind dù nó di chuyển xa.
-    if isValidRocketModel(PlanetTPBoundShuttle)
-        and PlanetTPBoundShuttle.Parent == rocketsFolder then
+    if PlanetTPBoundShuttle
+        and PlanetTPBoundShuttle.Parent == rocketsFolder
+        and isValidRocketModel(PlanetTPBoundShuttle) then
+
         return PlanetTPBoundShuttle
     end
 
-    -- Chưa bind thì tìm Shuttle hợp lệ trong vùng mốc.
+    -- Chưa bind thì tìm Shuttle đã ghi nhận trong phạm vi 50 studs.
     for _, rocket in ipairs(rocketsFolder:GetChildren()) do
-        if rocket:IsA("Model")
-            and rocket.Name == "Shuttle"
+        if isPlanetTPShuttle(rocket)
             and isValidRocketModel(rocket) then
 
             local spawnPos = PlanetTPSpawnPositions[rocket]
 
-            if spawnPos
-                and (spawnPos - PlanetTPReferenceSpawnPos).Magnitude <= 50 then
+            if spawnPos then
+                local distance =
+                    (spawnPos - PlanetTPReferenceSpawnPos).Magnitude
 
-                PlanetTPBoundShuttle = rocket
-                PlanetTPBoundSpawnPos = spawnPos
+                if distance <= 50 then
+                    PlanetTPBoundShuttle = rocket
+                    PlanetTPBoundSpawnPos = spawnPos
 
-                print("[PlanetTP] Đã bind Shuttle:", rocket)
-                return rocket
+                    print("[PlanetTP] Đã bind Shuttle:", rocket.Name)
+                    print("[PlanetTP] Khoảng cách:", distance)
+
+                    return rocket
+                end
             end
         end
     end
 
+    warn("[PlanetTP] Không có Shuttle hợp lệ trong phạm vi 50 studs")
     return nil
 end
 
+-- Theo dõi Shuttle trong Workspace.Rockets.
 local planetTPFolder = Workspace:FindFirstChild("Rockets")
 
 if planetTPFolder then
     planetTPFolder.ChildAdded:Connect(trackPlanetTPShuttle)
 
-    -- Ghi nhận Shuttle đã tồn tại tại khu vực Earth khi script khởi chạy.
+    -- Ghi nhận các Shuttle đã tồn tại khi script khởi chạy.
     for _, rocket in ipairs(planetTPFolder:GetChildren()) do
-        if rocket:IsA("Model")
-            and rocket.Name == "Shuttle"
+        if isPlanetTPShuttle(rocket)
             and isValidRocketModel(rocket) then
 
             local spawnPos = rocket:GetPivot().Position
-PlanetTPSpawnPositions[rocket] = spawnPos
+            PlanetTPSpawnPositions[rocket] = spawnPos
 
-if not PlanetTPReferenceSpawnPos then
-    PlanetTPReferenceSpawnPos = spawnPos
-    print("[PlanetTP] Đã tạo tọa độ mốc riêng:", spawnPos)
-end
+            local distance =
+                (spawnPos - PlanetTPReferenceSpawnPos).Magnitude
+
+            print("[PlanetTP] Shuttle có sẵn:", rocket.Name)
+            print("[PlanetTP] Khoảng cách tới mốc:", distance)
         end
     end
+else
+    warn("[PlanetTP] Workspace.Rockets chưa tồn tại")
 end
 
 local function runPlanetTP(planetName)
