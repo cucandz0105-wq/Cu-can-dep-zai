@@ -1170,6 +1170,9 @@ local function getNearestPlanetTPShuttle()
     local rocketsFolder = Workspace:FindFirstChild("Rockets")
     local farmSpawnPos = _G.BoundRocketSpawnPos
 
+    print("[PlanetTP] Farm spawn:", farmSpawnPos)
+    print("[PlanetTP] Rockets folder:", rocketsFolder)
+
     if not rocketsFolder then
         return nil
     end
