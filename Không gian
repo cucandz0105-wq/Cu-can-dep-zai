@@ -770,6 +770,125 @@ local function getPlanetDestination(planetName)
     return targetPrimary.Position + Vector3.new(0, H, 0)
 end
 
+-- Freeze Manager riêng cho Planet TP
+local PlanetTPFrozenRocketModel = nil
+local PlanetTPFrozenRocketState = nil
+local PlanetTPFreezeConn = nil
+
+local function planetTPFreezeShuttle(rocket)
+    if not isValidRocketModel(rocket) then
+        return false
+    end
+
+    if PlanetTPFrozenRocketModel == rocket then
+        return true
+    end
+
+    if PlanetTPFrozenRocketModel then
+        -- Khôi phục tàu Planet TP cũ trước khi đổi tàu
+        if PlanetTPFreezeConn then
+            PlanetTPFreezeConn:Disconnect()
+            PlanetTPFreezeConn = nil
+        end
+
+        if PlanetTPFrozenRocketState then
+            for obj, oldVal in pairs(PlanetTPFrozenRocketState) do
+                if obj and obj.Parent then
+                    if obj:IsA("BasePart") and type(oldVal) == "table" then
+                        obj.Anchored = oldVal.Anchored
+                        obj.CanCollide = oldVal.CanCollide
+                    elseif obj:IsA("LinearVelocity")
+                        or obj:IsA("AngularVelocity")
+                        or obj:IsA("AlignOrientation") then
+                        obj.Enabled = oldVal
+                    end
+                end
+            end
+        end
+
+        PlanetTPFrozenRocketModel = nil
+        PlanetTPFrozenRocketState = nil
+    end
+
+    PlanetTPFrozenRocketModel = rocket
+    PlanetTPFrozenRocketState = {}
+
+    for _, desc in ipairs(rocket:GetDescendants()) do
+        if desc:IsA("BasePart") then
+            PlanetTPFrozenRocketState[desc] = {
+                Anchored = desc.Anchored,
+                CanCollide = desc.CanCollide
+            }
+
+            desc.Anchored = true
+            desc.AssemblyLinearVelocity = Vector3.zero
+            desc.AssemblyAngularVelocity = Vector3.zero
+
+        elseif desc:IsA("LinearVelocity")
+            or desc:IsA("AngularVelocity")
+            or desc:IsA("AlignOrientation") then
+
+            PlanetTPFrozenRocketState[desc] = desc.Enabled
+            desc.Enabled = false
+        end
+    end
+
+    PlanetTPFreezeConn = RunService.Heartbeat:Connect(function()
+        if PlanetTPFrozenRocketModel ~= rocket
+            or not isValidRocketModel(rocket) then
+            return
+        end
+
+        for _, desc in ipairs(rocket:GetDescendants()) do
+            if desc:IsA("BasePart") then
+                if not desc.Anchored then
+                    desc.Anchored = true
+                end
+
+                desc.AssemblyLinearVelocity = Vector3.zero
+                desc.AssemblyAngularVelocity = Vector3.zero
+
+            elseif desc:IsA("LinearVelocity")
+                or desc:IsA("AngularVelocity")
+                or desc:IsA("AlignOrientation") then
+
+                if desc.Enabled then
+                    desc.Enabled = false
+                end
+            end
+        end
+    end)
+
+    return true
+end
+
+local function planetTPUnfreezeShuttle()
+    if PlanetTPFreezeConn then
+        PlanetTPFreezeConn:Disconnect()
+        PlanetTPFreezeConn = nil
+    end
+
+    if PlanetTPFrozenRocketState then
+        for obj, oldVal in pairs(PlanetTPFrozenRocketState) do
+            if obj and obj.Parent then
+                if obj:IsA("BasePart") and type(oldVal) == "table" then
+                    obj.Anchored = oldVal.Anchored
+                    obj.CanCollide = oldVal.CanCollide
+
+                elseif obj:IsA("LinearVelocity")
+                    or obj:IsA("AngularVelocity")
+                    or obj:IsA("AlignOrientation") then
+
+                    obj.Enabled = oldVal
+                end
+            end
+        end
+    end
+
+    PlanetTPFrozenRocketModel = nil
+    PlanetTPFrozenRocketState = nil
+end
+
 local function planetTPPrepareShuttle(rocket)
     if not isValidRocketModel(rocket) then
         warn("[PlanetTP] Shuttle không hợp lệ")
@@ -785,7 +904,10 @@ local function planetTPPrepareShuttle(rocket)
     end
 
     -- Đóng băng đúng Shuttle được chọn
-    Api.freezeRocketClient(rocket, false)
+    if not planetTPFreezeShuttle(rocket) then
+    warn("[PlanetTP] Không thể Freeze Shuttle")
+    return false
+end
 
     -- Tính vị trí trước mặt nhân vật
     local frontPos =
