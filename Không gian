@@ -1050,29 +1050,56 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Chờ người chơi tự GetOut khỏi Shuttle
-warn("[PlanetTP] Đã đến nơi. Chờ người chơi tự rời Shuttle...")
+    -- Xác nhận đúng Shuttle Planet TP đang Freeze
+    if PlanetTPFrozenRocketModel ~= rocket then
+        warn("[PlanetTP] Không khớp Shuttle Planet TP đang Freeze")
+        return false
+    end
 
-while isValidRocketModel(rocket)
-    and Api.isSeatedInRocket(rocket) do
-    task.wait(0.1)
-end
+    warn("[PlanetTP] Đã đến nơi. Chờ người chơi tự rời Shuttle...")
 
-if not isValidRocketModel(rocket) then
-    warn("[PlanetTP] Shuttle không còn hợp lệ")
-    return false
-end
+    -- Chờ người chơi tự GetOut
+    while isValidRocketModel(rocket)
+        and Api.isSeatedInRocket(rocket) do
+        task.wait(0.1)
+    end
 
--- Chờ 4 giây sau khi người chơi tự rời ghế
-task.wait(4)
+    if not isValidRocketModel(rocket) then
+        warn("[PlanetTP] Shuttle không còn hợp lệ")
+        return false
+    end
 
--- Xác nhận đúng Shuttle Planet TP đang Freeze
-if PlanetTPFrozenRocketModel ~= rocket then
-    warn("[PlanetTP] Không khớp Shuttle Planet TP đang Freeze")
-    return false
-end
+    -- Đếm đủ 4 giây sau khi người chơi rời ghế.
+    -- Nếu ngồi lại trong lúc đếm, chờ rời ghế rồi đếm lại.
+    while true do
+        local stillSeated = false
 
-    -- Kiểm tra lại Shuttle Planet TP
+        for _ = 1, 40 do
+            task.wait(0.1)
+
+            if not isValidRocketModel(rocket) then
+                warn("[PlanetTP] Shuttle không còn hợp lệ")
+                return false
+            end
+
+            if Api.isSeatedInRocket(rocket) then
+                stillSeated = true
+                break
+            end
+        end
+
+        if not stillSeated then
+            break
+        end
+
+        warn("[PlanetTP] Người chơi đã ngồi lại, chờ rời ghế...")
+        while isValidRocketModel(rocket)
+            and Api.isSeatedInRocket(rocket) do
+            task.wait(0.1)
+        end
+    end
+
+    -- Xác nhận lại đúng Shuttle Planet TP đang Freeze
     if PlanetTPFrozenRocketModel ~= rocket then
         warn("[PlanetTP] Shuttle Planet TP đã thay đổi")
         return false
