@@ -1261,6 +1261,11 @@ local function getNearestPlanetTPShuttle()
     end
 
     warn("[PlanetTP] Không có Shuttle hợp lệ trong phạm vi 50 studs")
+
+    print("[PlanetTP DEBUG] Bound:", PlanetTPBoundShuttle)
+print("[PlanetTP DEBUG] Shuttle550 valid:",
+    isValidRocketModel(rocketsFolder:FindFirstChild("Shuttle550")))
+    
     return nil
 end
 
