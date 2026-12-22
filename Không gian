@@ -1050,55 +1050,27 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Chờ 4 giây sau khi đến hành tinh
-    task.wait(4)
+    -- Chờ người chơi tự GetOut khỏi Shuttle
+warn("[PlanetTP] Đã đến nơi. Chờ người chơi tự rời Shuttle...")
 
-    if not Api.isSeatedInRocket(rocket) then
-        warn("[PlanetTP] Nhân vật không còn ngồi trên Shuttle")
-        return false
-    end
+while isValidRocketModel(rocket)
+    and Api.isSeatedInRocket(rocket) do
+    task.wait(0.1)
+end
 
-    -- Xác nhận đúng Shuttle Planet TP đang Freeze
-    if PlanetTPFrozenRocketModel ~= rocket then
-        warn("[PlanetTP] Không khớp Shuttle Planet TP đang Freeze")
-        return false
-    end
+if not isValidRocketModel(rocket) then
+    warn("[PlanetTP] Shuttle không còn hợp lệ")
+    return false
+end
 
-    -- Gọi cơ chế GetOut của game
-    local requested = Api.invokeGetOut()
+-- Chờ 4 giây sau khi người chơi tự rời ghế
+task.wait(4)
 
-    if not requested then
-        warn("[PlanetTP] Không gọi được GetOut")
-        return false
-    end
-
-    -- Chờ game xử lý
-    task.wait(4)
-
-    if not isValidRocketModel(rocket) then
-        warn("[PlanetTP] Shuttle không còn hợp lệ sau GetOut")
-        return false
-    end
-
-    -- Xác nhận nhân vật đã rời Shuttle
-    if Api.isSeatedInRocket(rocket) then
-        warn("[PlanetTP] GetOut thất bại, tiếp tục giữ Shuttle Freeze")
-        return false
-    end
-
-    -- Cắt dây nối sau khi GetOut thành công
-    local ropeEvent = game:GetService("ReplicatedStorage")
-        :WaitForChild("Events")
-        :WaitForChild("CommonFunction")
-
-    local cutSuccess, cutError = pcall(function()
-        ropeEvent:InvokeServer("ropeCut", {})
-    end)
-
-    if not cutSuccess then
-        warn("[PlanetTP] Cắt dây thất bại:", cutError)
-        return false
-    end
+-- Xác nhận đúng Shuttle Planet TP đang Freeze
+if PlanetTPFrozenRocketModel ~= rocket then
+    warn("[PlanetTP] Không khớp Shuttle Planet TP đang Freeze")
+    return false
+end
 
     -- Kiểm tra lại Shuttle Planet TP
     if PlanetTPFrozenRocketModel ~= rocket then
