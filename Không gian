@@ -1252,14 +1252,12 @@ if planetTPFolder then
             and isValidRocketModel(rocket) then
 
             local spawnPos = rocket:GetPivot().Position
+PlanetTPSpawnPositions[rocket] = spawnPos
 
-            if (spawnPos - EARTH_POS).Magnitude <= EARTH_RADIUS then
-                PlanetTPSpawnPositions[rocket] = spawnPos
-
-                if not PlanetTPReferenceSpawnPos then
-                    PlanetTPReferenceSpawnPos = spawnPos
-                end
-            end
+if not PlanetTPReferenceSpawnPos then
+    PlanetTPReferenceSpawnPos = spawnPos
+    print("[PlanetTP] Đã tạo tọa độ mốc riêng:", spawnPos)
+end
         end
     end
 end
