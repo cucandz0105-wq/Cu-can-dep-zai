@@ -1184,15 +1184,14 @@ local function getNearestPlanetTPShuttle()
         return nil
     end
 
-    -- Lấy tọa độ spawn gốc trực tiếp từ Farm, chỉ đọc dữ liệu.
-PlanetTPReferenceSpawnPos = _G.BoundRocketSpawnPos
+-- Tọa độ Shuttle spawn gốc đã xác nhận.
+PlanetTPReferenceSpawnPos = Vector3.new(
+    -3298.232666015625,
+    45.5761833190918,
+    -1409.7532958984375
+)
 
-if typeof(PlanetTPReferenceSpawnPos) ~= "Vector3" then
-    warn("[PlanetTP] Farm chưa cung cấp tọa độ spawn hợp lệ")
-    return nil
-end
-
-print("[PlanetTP] Tọa độ mốc Farm:", PlanetTPReferenceSpawnPos)
+print("[PlanetTP] Tọa độ mốc:", PlanetTPReferenceSpawnPos)
 
 
     -- Ưu tiên Shuttle mới xuất hiện trong bán kính 50 studs
