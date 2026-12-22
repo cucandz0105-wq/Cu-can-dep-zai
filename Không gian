@@ -1082,9 +1082,9 @@ local function planetTPExitShuttle(rocket)
         return false
     end
 
-    -- Xác nhận đúng Shuttle đang được đóng băng
-    if _G.FrozenRocketModel ~= rocket then
-        warn("[PlanetTP] Không khớp Shuttle đang đóng băng")
+    -- Xác nhận đúng Shuttle Planet TP đang Freeze
+    if PlanetTPFrozenRocketModel ~= rocket then
+        warn("[PlanetTP] Không khớp Shuttle Planet TP đang Freeze")
         return false
     end
 
@@ -1100,32 +1100,33 @@ local function planetTPExitShuttle(rocket)
     task.wait(4)
 
     if not isValidRocketModel(rocket) then
+        warn("[PlanetTP] Shuttle không còn hợp lệ sau GetOut")
         return false
     end
 
     -- Xác nhận nhân vật đã rời Shuttle
     if Api.isSeatedInRocket(rocket) then
-        warn("[PlanetTP] GetOut thất bại, tiếp tục giữ Shuttle đóng băng")
+        warn("[PlanetTP] GetOut thất bại, tiếp tục giữ Shuttle Freeze")
         return false
     end
 
--- Cắt dây nối sau khi GetOut thành công
-local ropeEvent = game:GetService("ReplicatedStorage")
-    :WaitForChild("Events")
-    :WaitForChild("CommonFunction")
+    -- Cắt dây nối sau khi GetOut thành công
+    local ropeEvent = game:GetService("ReplicatedStorage")
+        :WaitForChild("Events")
+        :WaitForChild("CommonFunction")
 
-local cutSuccess, cutError = pcall(function()
-    ropeEvent:InvokeServer("ropeCut", {})
-end)
+    local cutSuccess, cutError = pcall(function()
+        ropeEvent:InvokeServer("ropeCut", {})
+    end)
 
-if not cutSuccess then
-    warn("[PlanetTP] Cắt dây thất bại:", cutError)
-    return false
-end
+    if not cutSuccess then
+        warn("[PlanetTP] Cắt dây thất bại:", cutError)
+        return false
+    end
 
-    -- Kiểm tra lại Shuttle
-    if _G.FrozenRocketModel ~= rocket then
-        warn("[PlanetTP] Shuttle đóng băng đã thay đổi")
+    -- Kiểm tra lại Shuttle Planet TP
+    if PlanetTPFrozenRocketModel ~= rocket then
+        warn("[PlanetTP] Shuttle Planet TP đã thay đổi")
         return false
     end
 
@@ -1135,11 +1136,11 @@ end
         return true
     end
 
-    -- Không có chuyến tiếp theo: nâng và giải phóng
+    -- Không có chuyến tiếp theo: nâng và giải phóng Freeze
     local currentPivot = rocket:GetPivot()
     rocket:PivotTo(currentPivot + Vector3.new(0, 10000, 0))
 
-    Api.unfreezeRocketClient()
+    planetTPUnfreezeShuttle()
 
     return true
 end
@@ -1389,7 +1390,15 @@ local function runPlanetTP(planetName)
     end)
 
     -- Kết thúc chuyến hiện tại
-    PlanetTPBusy = false
+PlanetTPBusy = false
+
+-- Nếu thất bại và nhân vật không còn ngồi trên tàu,
+-- giải phóng Freeze riêng của Planet TP.
+if not (success and result == true) then
+    if not Api.isSeatedInRocket(rocket) then
+        planetTPUnfreezeShuttle()
+    end
+end
 
     -- Chỉ lấy chuyến tiếp theo nếu chuyến hiện tại thành công
     if success and result == true then
