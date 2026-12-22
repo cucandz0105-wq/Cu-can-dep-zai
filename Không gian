@@ -1044,8 +1044,6 @@ local function planetTPLeaveCurrentPlanet(rocket, planetPos)
 end
 
 local PlanetTPBusy = false
-local PlanetTPReleaseToken = 0
-local PlanetTPQueuedPlanet = nil
 
 local function planetTPExitShuttle(rocket)
     if not isValidRocketModel(rocket) then
@@ -1082,6 +1080,19 @@ local function planetTPExitShuttle(rocket)
         warn("[PlanetTP] GetOut thất bại, tiếp tục giữ Shuttle đóng băng")
         return false
     end
+
+-- Cắt dây nối sau khi GetOut thành công.
+local ropeEvent = ReplicatedStorage:WaitForChild("Events")
+    :WaitForChild("CommonFunction")
+
+local cutSuccess, cutError = pcall(function()
+    ropeEvent:InvokeServer("ropeCut", {})
+end)
+
+if not cutSuccess then
+    warn("[PlanetTP] Cắt dây thất bại:", cutError)
+    return false
+end
 
     if PlanetTPFrozenRocketModel ~= rocket then
         warn("[PlanetTP] Shuttle Planet TP đã thay đổi")
