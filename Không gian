@@ -1166,11 +1166,6 @@ local function trackPlanetTPShuttle(rocket)
 
     local spawnPos = rocket:GetPivot().Position
 
-    -- Chỉ ghi nhận Shuttle xuất hiện tại khu vực Earth.
-    if (spawnPos - EARTH_POS).Magnitude > EARTH_RADIUS then
-        return
-    end
-
     PlanetTPSpawnPositions[rocket] = spawnPos
 
     -- Shuttle Earth đầu tiên làm tọa độ mốc riêng của Planet TP.
