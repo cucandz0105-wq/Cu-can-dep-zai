@@ -1057,9 +1057,28 @@ local function getCurrentPlanetPosition()
     return nearestPart and nearestPart.Position or nil
 end
 
--- Planet TP có trạng thái Shuttle riêng, không dùng state của Farm.
+-- Planet TP có bộ quản lý Shuttle riêng, không can thiệp Farm.
 local PlanetTPBoundShuttle = nil
 local PlanetTPBoundSpawnPos = nil
+local PlanetTPSpawnPositions = setmetatable({}, {__mode = "k"})
+
+local function trackPlanetTPShuttle(rocket)
+    if not rocket:IsA("Model") or rocket.Name ~= "Shuttle" then
+        return
+    end
+
+    task.wait()
+
+    local rocketsFolder = Workspace:FindFirstChild("Rockets")
+
+    if rocketsFolder
+        and rocket.Parent == rocketsFolder
+        and isValidRocketModel(rocket) then
+
+        PlanetTPSpawnPositions[rocket] = rocket:GetPivot().Position
+        print("[PlanetTP] Ghi nhận Shuttle mới:", rocket)
+    end
+end
 
 local function getNearestPlanetTPShuttle()
     local rocketsFolder = Workspace:FindFirstChild("Rockets")
@@ -1070,52 +1089,53 @@ local function getNearestPlanetTPShuttle()
     end
 
     if typeof(farmSpawnPos) ~= "Vector3" then
-        warn("[PlanetTP] Chưa có tọa độ bind gốc từ Farm")
+        warn("[PlanetTP] Không có tọa độ bind gốc từ Farm")
         return nil
     end
 
-    -- Tìm Shuttle mới đúng tên, đúng thư mục và gần tọa độ bind gốc.
-    local newShuttle = nil
-
+    -- Ưu tiên Shuttle mới xuất hiện trong vùng bind gốc.
     for _, rocket in ipairs(rocketsFolder:GetChildren()) do
         if rocket:IsA("Model")
             and rocket.Name == "Shuttle"
             and isValidRocketModel(rocket) then
 
-            local spawnPos = rocket:GetPivot().Position
-            local distance = (spawnPos - farmSpawnPos).Magnitude
+            local spawnPos = PlanetTPSpawnPositions[rocket]
 
-            if distance <= 50 then
-                if rocket ~= PlanetTPBoundShuttle then
-                    newShuttle = rocket
-                    break
-                end
+            if not spawnPos then
+                spawnPos = rocket:GetPivot().Position
+                PlanetTPSpawnPositions[rocket] = spawnPos
+            end
+
+            if (spawnPos - farmSpawnPos).Magnitude <= 50
+                and rocket ~= PlanetTPBoundShuttle then
+
+                PlanetTPBoundShuttle = rocket
+                PlanetTPBoundSpawnPos = spawnPos
+
+                print("[PlanetTP] Đã chuyển sang Shuttle mới:", rocket)
+                return rocket
             end
         end
     end
 
-    -- Có Shuttle mới hợp lệ: cập nhật bind riêng của Planet TP.
-    if newShuttle then
-        PlanetTPBoundShuttle = newShuttle
-        PlanetTPBoundSpawnPos = newShuttle:GetPivot().Position
-
-        print("[PlanetTP] Đã bind Shuttle mới:", newShuttle)
-        return PlanetTPBoundShuttle
-    end
-
-    -- Không có tàu mới thì tiếp tục dùng đúng tàu đã bind.
+    -- Giữ nguyên Shuttle đã bind dù nó đã di chuyển xa.
     if isValidRocketModel(PlanetTPBoundShuttle)
         and PlanetTPBoundShuttle.Parent == rocketsFolder then
         return PlanetTPBoundShuttle
     end
 
-    -- Chưa từng bind hoặc tàu cũ đã mất: tìm Shuttle hợp lệ đầu tiên.
+    -- Chưa có Shuttle được bind: tìm tàu hợp lệ đầu tiên.
     for _, rocket in ipairs(rocketsFolder:GetChildren()) do
         if rocket:IsA("Model")
             and rocket.Name == "Shuttle"
             and isValidRocketModel(rocket) then
 
-            local spawnPos = rocket:GetPivot().Position
+            local spawnPos = PlanetTPSpawnPositions[rocket]
+
+            if not spawnPos then
+                spawnPos = rocket:GetPivot().Position
+                PlanetTPSpawnPositions[rocket] = spawnPos
+            end
 
             if (spawnPos - farmSpawnPos).Magnitude <= 50 then
                 PlanetTPBoundShuttle = rocket
@@ -1128,6 +1148,18 @@ local function getNearestPlanetTPShuttle()
     end
 
     return nil
+end
+
+local planetTPFolder = Workspace:FindFirstChild("Rockets")
+
+if planetTPFolder then
+    planetTPFolder.ChildAdded:Connect(trackPlanetTPShuttle)
+
+    for _, rocket in ipairs(planetTPFolder:GetChildren()) do
+        if rocket:IsA("Model") and rocket.Name == "Shuttle" then
+            PlanetTPSpawnPositions[rocket] = rocket:GetPivot().Position
+        end
+    end
 end
 
 local function runPlanetTP(planetName)
