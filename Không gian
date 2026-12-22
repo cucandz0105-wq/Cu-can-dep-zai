@@ -1239,7 +1239,7 @@ end
 
 local function runPlanetTP(planetName)
     if PlanetTPBusy then
-        warn("[PlanetTP] Đang có chuyến TP khác chạy")
+        warn("[PlanetTP] Đang có chuyến TP khác chạy, bỏ qua")
         return false
     end
 
@@ -1255,7 +1255,6 @@ local function runPlanetTP(planetName)
         return false
     end
 
-    -- Kiểm tra Freeze riêng của Planet TP.
     if PlanetTPFrozenRocketModel
         and PlanetTPFrozenRocketModel ~= rocket then
 
@@ -1267,7 +1266,6 @@ local function runPlanetTP(planetName)
 
     local success, result = pcall(function()
 
-        -- Bước 1: Chuẩn bị Shuttle và lên tàu.
         if not planetTPPrepareShuttle(rocket) then
             return false
         end
@@ -1279,7 +1277,6 @@ local function runPlanetTP(planetName)
             return false
         end
 
-        -- Bước 2: Thoát khỏi hành tinh hiện tại.
         local currentPlanetPos = getCurrentPlanetPosition()
 
         if not planetTPLeaveCurrentPlanet(
@@ -1289,7 +1286,6 @@ local function runPlanetTP(planetName)
             return false
         end
 
-        -- Bước 3: Chờ hành tinh đích được tải.
         warn("[PlanetTP] Đang tìm vị trí hành tinh đích...")
 
         local destPos = nil
@@ -1315,38 +1311,20 @@ local function runPlanetTP(planetName)
             return false
         end
 
-        -- Bước 4: TP Shuttle đến hành tinh đích.
         if not planetTPTeleportShuttle(rocket, destPos) then
             return false
         end
 
-        -- Bước 5: GetOut và xử lý Freeze.
         return planetTPExitShuttle(rocket)
     end)
 
-    -- Kết thúc chuyến hiện tại.
     PlanetTPBusy = false
 
-    if success and result == true then
-        local queuedPlanet = PlanetTPQueuedPlanet
-        PlanetTPQueuedPlanet = nil
+    if not success then
+        warn("[PlanetTP] Lỗi:", result)
+    end
 
-        if queuedPlanet then
-            print("[PlanetTP] Bắt đầu chuyến tiếp theo:", queuedPlanet)
-
-            task.defer(function()
-                runPlanetTP(queuedPlanet)
-            end)
-        end
-    else
-        -- Chuyến thất bại: hủy hàng đợi.
-        PlanetTPQueuedPlanet = nil
-
-        if not success then
-            warn("[PlanetTP] Lỗi:", result)
-        end
-
-        -- Kiểm tra nhân vật còn ngồi trên đúng Shuttle không.
+    if not success or result ~= true then
         local stillSeated = false
 
         if isValidRocketModel(rocket) then
@@ -1357,7 +1335,6 @@ local function runPlanetTP(planetName)
             stillSeated = checkSuccess and seated == true
         end
 
-        -- Chỉ giải phóng Freeze nếu nhân vật đã rời Shuttle.
         if not stillSeated
             and PlanetTPFrozenRocketModel == rocket then
 
@@ -1826,24 +1803,25 @@ ButtonStroke.Parent = PlanetTPButton
 -- Run Planet TP
 PlanetTPButton.MouseButton1Click:Connect(function()
     if PlanetTPBusy then
-        PlanetTPQueuedPlanet = SelectedPlanet
-        print("[PlanetTP] Đã xếp hàng:", SelectedPlanet)
+        print("[PlanetTP] Đang TP, bỏ qua lần bấm này")
         return
     end
 
-    PlanetTPButton.Active = true
+    local targetPlanet = SelectedPlanet
+
+    PlanetTPButton.Active = false
     PlanetTPButton.Text = "TP..."
     PlanetTPButton.BackgroundColor3 = Color3.fromRGB(180, 110, 30)
 
     task.spawn(function()
         local success, err = pcall(function()
-            return runPlanetTP(SelectedPlanet)
+            return runPlanetTP(targetPlanet)
         end)
 
         if success and err == true then
-            print("[PlanetTP] Hoàn thành:", SelectedPlanet)
+            print("[PlanetTP] Hoàn thành:", targetPlanet)
         else
-            warn("[PlanetTP] Thất bại:", SelectedPlanet, err)
+            warn("[PlanetTP] Thất bại:", targetPlanet, err)
         end
 
         PlanetTPButton.Text = "PLANET TP"
