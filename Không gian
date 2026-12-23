@@ -1608,9 +1608,22 @@ FlashButton.ZIndex = 4
 FlashButton.Parent = LeftFrame
 Instance.new("UICorner", FlashButton).CornerRadius = UDim.new(0, 6)
 
+local ShipTPButton = Instance.new("TextButton")
+ShipTPButton.Name = "ShipTPButton"
+ShipTPButton.Size = UDim2.new(1, 0, 0, 32)
+ShipTPButton.Position = UDim2.new(0, 0, 0, 153)
+ShipTPButton.BackgroundColor3 = Color3.fromRGB(55, 90, 160)
+ShipTPButton.Text = "Click to TP Ship"
+ShipTPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ShipTPButton.Font = Enum.Font.SourceSansBold
+ShipTPButton.TextSize = 13
+ShipTPButton.ZIndex = 4
+ShipTPButton.Parent = LeftFrame
+Instance.new("UICorner", ShipTPButton).CornerRadius = UDim.new(0, 6)
+
 local RemoteBombToggleBtn = Instance.new("TextButton")
 RemoteBombToggleBtn.Size = UDim2.new(1, 0, 0, 32)
-RemoteBombToggleBtn.Position = UDim2.new(0, 0, 0, 153)
+RemoteBombToggleBtn.Position = UDim2.new(0, 0, 0, 190)
 RemoteBombToggleBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
 RemoteBombToggleBtn.Text = "Remote Bomb: OFF"
 RemoteBombToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
