@@ -3767,7 +3767,9 @@ ShipTPButton.MouseButton1Click:Connect(function()
         local rotation = oldPivot - oldPivot.Position
 
         local destination =
-            hrp.Position + hrp.CFrame.LookVector * 10
+            hrp.Position
+    + hrp.CFrame.LookVector * 10
+    + Vector3.new(0, 8, 0)
 
         nearestRocket:PivotTo(CFrame.new(destination) * rotation)
 
