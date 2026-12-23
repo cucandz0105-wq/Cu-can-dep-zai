@@ -1079,7 +1079,7 @@ local function planetTPExitShuttle(rocket)
     while true do
         local stillSeated = false
 
-        for _ = 1, 40 do
+        for _ = 1, 100 do
             task.wait(0.1)
 
             if not isValidRocketModel(rocket) then
