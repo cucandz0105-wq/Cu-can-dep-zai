@@ -762,7 +762,7 @@ local function getPlanetDestination(planetName)
         or planetName == "Jupiter"
         or planetName == "Uranus"
         or planetName == "Neptune"
-        or planetName == "Saturn"
+        or planetName == "Saturn" then
         H = 500
 
     elseif planetName == "Haumea" then
