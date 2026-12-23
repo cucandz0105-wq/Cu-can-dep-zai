@@ -1635,7 +1635,7 @@ Instance.new("UICorner", RemoteBombToggleBtn).CornerRadius = UDim.new(0, 6)
 
 local LeftInputLabel = Instance.new("TextLabel")
 LeftInputLabel.Size = UDim2.new(1, 0, 0, 20)
-LeftInputLabel.Position = UDim2.new(0, 0, 0, 195)
+LeftInputLabel.Position = UDim2.new(0, 0, 0, 232)
 LeftInputLabel.BackgroundTransparency = 1
 LeftInputLabel.Text = "Giá trị tốc độ tên lửa:"
 LeftInputLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
@@ -1647,7 +1647,7 @@ LeftInputLabel.Parent = LeftFrame
 
 local SpeedInput = Instance.new("TextBox")
 SpeedInput.Size = UDim2.new(1, 0, 0, 35)
-SpeedInput.Position = UDim2.new(0, 0, 0, 220)
+SpeedInput.Position = UDim2.new(0, 0, 0, 257)
 SpeedInput.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
 SpeedInput.Text = tostring(RocketConfig.Speed)
 SpeedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -3711,6 +3711,77 @@ local function getMineralsDistance(part)
     end
     return 99999
 end
+
+-- ================= GET A ROCKETS =================
+
+local ShipTP_SearchCenter = Vector3.new(
+    -3085.445,
+    28.567,
+    -1342.884
+)
+
+local ShipTP_SearchRadius = 50
+local ShipTP_UsedRockets = {}
+local ShipTP_Busy = false
+
+ShipTPButton.MouseButton1Click:Connect(function()
+    if ShipTP_Busy then return end
+    ShipTP_Busy = true
+
+    local character = LocalPlayer.Character
+    local hrp = character and character:FindFirstChild("HumanoidRootPart")
+
+    if not hrp then
+        ShipTPButton.Text = "Character Not Found"
+        ShipTP_Busy = false
+        return
+    end
+
+    local rocketsFolder = Workspace:FindFirstChild("Rockets")
+
+    if not rocketsFolder then
+        ShipTPButton.Text = "Rockets Not Found"
+        ShipTP_Busy = false
+        return
+    end
+
+    local nearestRocket = nil
+    local nearestDistance = ShipTP_SearchRadius
+
+    for _, rocket in ipairs(rocketsFolder:GetChildren()) do
+        if isValidRocketModel(rocket)
+            and not ShipTP_UsedRockets[rocket] then
+
+            local distance =
+                (rocket:GetPivot().Position - ShipTP_SearchCenter).Magnitude
+
+            if distance <= nearestDistance then
+                nearestDistance = distance
+                nearestRocket = rocket
+            end
+        end
+    end
+
+    if nearestRocket then
+        local oldPivot = nearestRocket:GetPivot()
+        local rotation = oldPivot - oldPivot.Position
+
+        local destination =
+            hrp.Position + hrp.CFrame.LookVector * 10
+
+        nearestRocket:PivotTo(CFrame.new(destination) * rotation)
+
+        ShipTP_UsedRockets[nearestRocket] = true
+
+        ShipTPButton.Text = "Moved: " .. nearestRocket.Name
+    else
+        ShipTPButton.Text = "No New Rocket Found"
+    end
+
+    task.wait(0.8)
+    ShipTPButton.Text = "Get a Rockets"
+    ShipTP_Busy = false
+end)
 
 FlashButton.MouseButton1Click:Connect(function()
     RocketConfig.VacuumEnabled = not RocketConfig.VacuumEnabled
