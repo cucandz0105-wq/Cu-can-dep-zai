@@ -1779,7 +1779,7 @@ PlanetTPDropdown.MouseButton1Click:Connect(function()
             PlanetTPList,
             dropdownTweenInfo,
             {
-                Size = UDim2.new(1, -4, 0, 250),
+                Size = UDim2.new(1, -4, 0, 210),
                 BackgroundTransparency = 0
             }
         )
