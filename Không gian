@@ -104,7 +104,7 @@ local CelestialBodies = {
     ["Planet X"]  = {Path = "Workspace.Planets.Planet X",  PrimaryPart = "Core"},
     ["Umbriel"]   = {Path = "Workspace.Planets.Umbriel",   PrimaryPart = "Center"},
     ["Ceres"]     = {Path = "Workspace.Planets.Ceres",     PrimaryPart = "Center"},
-    ["Icarus"]    = {Path = "Ugc.Workspace.Planetoids.Icarus", PrimaryPart = "Skin"},
+    ["Icarus"]    = {Path = "Workspace.Planetoids.Icarus", PrimaryPart = "Skin"},
     ["Voyager"]   = {Path = "Workspace.Planetoids.Voyager", PrimaryPart = "Skin"},
     ["Voyager 2"] = {Path = "Workspace.Planetoids.Voyager 2", PrimaryPart = "Skin"},
 }
