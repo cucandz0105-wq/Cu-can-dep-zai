@@ -104,6 +104,7 @@ local CelestialBodies = {
     ["Planet X"]  = {Path = "Workspace.Planets.Planet X",  PrimaryPart = "Core"},
     ["Umbriel"]   = {Path = "Workspace.Planets.Umbriel",   PrimaryPart = "Center"},
     ["Ceres"]     = {Path = "Workspace.Planets.Ceres",     PrimaryPart = "Center"},
+    ["Icarus"]    = {Path = "Ugc.Workspace.Planetoids.Icarus", PrimaryPart = "Skin"},
     ["Voyager"]   = {Path = "Workspace.Planetoids.Voyager", PrimaryPart = "Skin"},
     ["Voyager 2"] = {Path = "Workspace.Planetoids.Voyager 2", PrimaryPart = "Skin"},
 }
@@ -1672,7 +1673,7 @@ local PlanetTPNames = {
     "Gonggong", "Miranda", "Triton", "Mars",
     "Ganymede", "Europa", "Pluto", "Charon",
     "Titan", "Enceladus", "Callisto", "Io",
-    "Haumea", "Makemake", "Eris", "Sedna",
+    "Haumea", "Icarus", "Makemake", "Eris", "Sedna",
     "Mimas", "Planet X", "Umbriel", "Ceres",
     "Voyager", "Voyager 2",
 }
