@@ -2353,6 +2353,105 @@ local function createCustomESP(obj)
     table.insert(CustomESPObjects, billboard)
 end
 
+-- Xoá toàn bộ Custom ESP
+local function clearAllCustomESP()
+    for _, espObject in ipairs(CustomESPObjects) do
+        if espObject and espObject.Parent then
+            espObject:Destroy()
+        end
+    end
+
+    table.clear(CustomESPObjects)
+end
+
+-- Danh sách ESP đã lưu
+local SavedCustomESP = {}
+
+-- Tạo một mục ESP đã lưu
+local function saveCustomESP(displayName, objects)
+    local entry = {
+        Name = displayName,
+        Objects = {},
+        ESPObjects = {}
+    }
+
+    for _, obj in ipairs(objects) do
+        if obj and obj.Parent then
+            table.insert(entry.Objects, obj)
+
+            local beforeCount = #CustomESPObjects
+            createCustomESP(obj)
+
+            for i = beforeCount + 1, #CustomESPObjects do
+                table.insert(entry.ESPObjects, CustomESPObjects[i])
+            end
+        end
+    end
+
+    if #entry.Objects > 0 then
+        table.insert(SavedCustomESP, entry)
+        return true
+    end
+
+    return false
+end
+
+-- Xoá một mục ESP đã lưu
+local function removeSavedCustomESP(index)
+    local entry = SavedCustomESP[index]
+    if not entry then
+        return
+    end
+
+    for _, espObject in ipairs(entry.ESPObjects) do
+        if espObject and espObject.Parent then
+            espObject:Destroy()
+        end
+
+        local position = table.find(CustomESPObjects, espObject)
+        if position then
+            table.remove(CustomESPObjects, position)
+        end
+    end
+
+    table.remove(SavedCustomESP, index)
+end
+
+-- Kết nối nút Custom ESP
+CustomESPButton.MouseButton1Click:Connect(function()
+    local inputText = CustomESPInput.Text
+    inputText = string.gsub(inputText, "^%s*(.-)%s*$", "%1")
+
+    if inputText == "" then
+        return
+    end
+
+    local results = {}
+
+    -- Có dấu chấm thì xem là đường dẫn
+    if string.find(inputText, ".", 1, true) then
+        local obj = findCustomESPByPath(inputText)
+
+        if obj then
+            table.insert(results, obj)
+        end
+    else
+        -- Không có dấu chấm thì tìm theo tên
+        results = findCustomESPByName(inputText)
+    end
+
+    if #results == 0 then
+        CustomESPButton.Text = "KHÔNG TÌM THẤY"
+        return
+    end
+
+    local success = saveCustomESP(inputText, results)
+
+    if success then
+        CustomESPButton.Text = "ĐÃ THÊM ESP"
+    end
+end)
+
 -- Mở tab Custom ESP
 CustomESPTabButton.MouseButton1Click:Connect(function()
     if activeTabIndex ~= 1 then return end
