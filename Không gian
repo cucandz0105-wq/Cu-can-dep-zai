@@ -1718,7 +1718,7 @@ CustomESPInputLabel.Parent = CustomESPContainer
 -- Ô nhập
 local CustomESPInput = Instance.new("TextBox")
 CustomESPInput.Name = "CustomESPInput"
-CustomESPInput.Size = UDim2.new(1, -44, 0, 30)
+CustomESPInput.Size = UDim2.new(1, -142, 0, 30)
 CustomESPInput.Position = UDim2.new(0, 15, 0, 82)
 CustomESPInput.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
 CustomESPInput.Text = ""
@@ -1735,8 +1735,8 @@ Instance.new("UICorner", CustomESPInput).CornerRadius = UDim.new(0, 6)
 
 local CustomESPClearButton = Instance.new("TextButton")
 CustomESPClearButton.Name = "CustomESPClearButton"
-CustomESPClearButton.Size = UDim2.new(0, 32, 0, 30)
-CustomESPClearButton.Position = UDim2.new(1, -36, 0, 0)
+CustomESPClearButton.Size = UDim2.new(0, 26, 0, 30)
+CustomESPClearButton.Position = UDim2.new(1, -122, 0, 82)
 CustomESPClearButton.BackgroundColor3 = Color3.fromRGB(170, 55, 55)
 CustomESPClearButton.Text = "✕"
 CustomESPClearButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -1768,8 +1768,8 @@ Instance.new("UICorner", CustomESPButton).CornerRadius = UDim.new(0, 6)
 -- Nút thêm đối tượng vào danh sách ESP
 local CustomESPAddButton = Instance.new("TextButton")
 CustomESPAddButton.Name = "CustomESPAddButton"
-CustomESPAddButton.Size = UDim2.new(1, -30, 0, 32)
-CustomESPAddButton.Position = UDim2.new(0, 15, 0, 290)
+CustomESPAddButton.Size = UDim2.new(0, 76, 0, 30)
+CustomESPAddButton.Position = UDim2.new(1, -91, 0, 82)
 CustomESPAddButton.BackgroundColor3 = Color3.fromRGB(55, 95, 155)
 CustomESPAddButton.Text = "THÊM ESP"
 CustomESPAddButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2349,12 +2349,13 @@ local function findCustomESPByPath(path)
 end
 
 -- Tìm tất cả object có tên trùng khớp
+-- Tìm tất cả object có tên chứa từ khoá
 local function findCustomESPByName(name)
     local results = {}
     local searchName = string.lower(name)
 
     for _, obj in ipairs(workspace:GetDescendants()) do
-        if string.lower(obj.Name) == searchName then
+        if string.find(string.lower(obj.Name), searchName, 1, true) then
             table.insert(results, obj)
         end
     end
