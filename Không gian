@@ -2438,6 +2438,42 @@ local function setCustomESPEnabled(enabled)
     CustomESPButton.Text = enabled and "ESP: ON" or "ESP: OFF"
 end
 
+-- Bật / tắt toàn bộ Custom ESP
+local function setCustomESPEnabled(enabled)
+    CustomESPActive = enabled
+
+    -- Xoá ESP đang hiển thị
+    clearAllCustomESP()
+
+    -- Xoá danh sách ESP cũ của từng mục
+    for _, entry in ipairs(SavedCustomESP) do
+        table.clear(entry.ESPObjects)
+    end
+
+    -- Nếu bật thì tạo lại ESP cho các mục đã lưu
+    if enabled then
+        for _, entry in ipairs(SavedCustomESP) do
+            for _, obj in ipairs(entry.Objects) do
+                if obj and obj.Parent then
+                    local oldCount = #CustomESPObjects
+
+                    createCustomESP(obj)
+
+                    -- Lưu ESP vừa tạo vào đúng mục
+                    for i = oldCount + 1, #CustomESPObjects do
+                        table.insert(entry.ESPObjects, CustomESPObjects[i])
+                    end
+                end
+            end
+        end
+    end
+
+    CustomESPButton.Text = enabled and "ESP: ON" or "ESP: OFF"
+    CustomESPButton.BackgroundColor3 = enabled
+        and Color3.fromRGB(45, 150, 75)
+        or Color3.fromRGB(180, 50, 50)
+end
+
 -- Tạo một mục ESP đã lưu
 local function saveCustomESP(displayName, objects)
     local entry = {
