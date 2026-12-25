@@ -2240,6 +2240,68 @@ TabSwitchBtn.MouseButton1Click:Connect(function()
     setActiveTab(activeTabIndex == 1 and 2 or 1)
 end)
 
+-- ========== CUSTOM ESP SYSTEM ==========
+
+local CustomESPActive = false
+local CustomESPObjects = {}
+
+-- Tìm object theo đường dẫn, không phân biệt hoa/thường
+local function findCustomESPByPath(path)
+    path = tostring(path or "")
+    path = string.gsub(path, "^%s*(.-)%s*$", "%1")
+    path = string.gsub(path, "^game%.", "")
+
+    if path == "" then
+        return nil
+    end
+
+    local parts = string.split(path, ".")
+    local current = workspace
+    local startIndex = 1
+
+    if parts[1] and string.lower(parts[1]) == "workspace" then
+        startIndex = 2
+    end
+
+    for i = startIndex, #parts do
+        local wantedName = string.lower(parts[i])
+        local found = nil
+
+        if wantedName == "" then
+            return nil
+        end
+
+        for _, child in ipairs(current:GetChildren()) do
+            if string.lower(child.Name) == wantedName then
+                found = child
+                break
+            end
+        end
+
+        if not found then
+            return nil
+        end
+
+        current = found
+    end
+
+    return current
+end
+
+-- Tìm tất cả object có tên trùng khớp
+local function findCustomESPByName(name)
+    local results = {}
+    local searchName = string.lower(name)
+
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if string.lower(obj.Name) == searchName then
+            table.insert(results, obj)
+        end
+    end
+
+    return results
+end
+
 -- Mở tab Custom ESP
 CustomESPTabButton.MouseButton1Click:Connect(function()
     if activeTabIndex ~= 1 then return end
