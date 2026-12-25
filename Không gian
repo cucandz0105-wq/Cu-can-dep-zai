@@ -1678,6 +1678,89 @@ RightFrame.BackgroundTransparency = 1
 RightFrame.ZIndex = 3
 RightFrame.Parent = Tab1Container
 
+-- ================= CUSTOM ESP TAB =================
+
+local CustomESPContainer = Instance.new("Frame")
+CustomESPContainer.Name = "CustomESPContainer"
+CustomESPContainer.Size = UDim2.new(1, 0, 1, -40)
+CustomESPContainer.Position = UDim2.new(0, 0, 0, 40)
+CustomESPContainer.BackgroundTransparency = 1
+CustomESPContainer.Visible = false
+CustomESPContainer.ZIndex = 3
+CustomESPContainer.Parent = MainMenu
+
+-- Tiêu đề
+local CustomESPTitle = Instance.new("TextLabel")
+CustomESPTitle.Size = UDim2.new(1, -30, 0, 30)
+CustomESPTitle.Position = UDim2.new(0, 15, 0, 12)
+CustomESPTitle.BackgroundTransparency = 1
+CustomESPTitle.Text = "CUSTOM ESP"
+CustomESPTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomESPTitle.Font = Enum.Font.SourceSansBold
+CustomESPTitle.TextSize = 16
+CustomESPTitle.TextXAlignment = Enum.TextXAlignment.Left
+CustomESPTitle.ZIndex = 4
+CustomESPTitle.Parent = CustomESPContainer
+
+-- Nhãn ô nhập
+local CustomESPInputLabel = Instance.new("TextLabel")
+CustomESPInputLabel.Size = UDim2.new(1, -30, 0, 22)
+CustomESPInputLabel.Position = UDim2.new(0, 15, 0, 55)
+CustomESPInputLabel.BackgroundTransparency = 1
+CustomESPInputLabel.Text = "Tên đối tượng hoặc đường dẫn Workspace:"
+CustomESPInputLabel.TextColor3 = Color3.fromRGB(205, 205, 215)
+CustomESPInputLabel.Font = Enum.Font.SourceSans
+CustomESPInputLabel.TextSize = 13
+CustomESPInputLabel.TextXAlignment = Enum.TextXAlignment.Left
+CustomESPInputLabel.ZIndex = 4
+CustomESPInputLabel.Parent = CustomESPContainer
+
+-- Ô nhập
+local CustomESPInput = Instance.new("TextBox")
+CustomESPInput.Name = "CustomESPInput"
+CustomESPInput.Size = UDim2.new(1, -30, 0, 38)
+CustomESPInput.Position = UDim2.new(0, 15, 0, 82)
+CustomESPInput.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+CustomESPInput.Text = ""
+CustomESPInput.PlaceholderText = "Nhập tên hoặc Workspace.Path..."
+CustomESPInput.PlaceholderColor3 = Color3.fromRGB(145, 145, 155)
+CustomESPInput.ClearTextOnFocus = false
+CustomESPInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomESPInput.Font = Enum.Font.SourceSans
+CustomESPInput.TextSize = 13
+CustomESPInput.TextXAlignment = Enum.TextXAlignment.Left
+CustomESPInput.ZIndex = 4
+CustomESPInput.Parent = CustomESPContainer
+Instance.new("UICorner", CustomESPInput).CornerRadius = UDim.new(0, 6)
+
+-- Nút kích hoạt
+local CustomESPButton = Instance.new("TextButton")
+CustomESPButton.Name = "CustomESPButton"
+CustomESPButton.Size = UDim2.new(1, -30, 0, 36)
+CustomESPButton.Position = UDim2.new(0, 15, 0, 132)
+CustomESPButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+CustomESPButton.Text = "ESP: OFF"
+CustomESPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomESPButton.Font = Enum.Font.SourceSansBold
+CustomESPButton.TextSize = 13
+CustomESPButton.ZIndex = 4
+CustomESPButton.Parent = CustomESPContainer
+Instance.new("UICorner", CustomESPButton).CornerRadius = UDim.new(0, 6)
+
+-- Nút quay lại
+local CustomESPBackButton = Instance.new("TextButton")
+CustomESPBackButton.Name = "CustomESPBackButton"
+CustomESPBackButton.Size = UDim2.new(0, 120, 0, 30)
+CustomESPBackButton.Position = UDim2.new(0, 15, 0, 185)
+CustomESPBackButton.BackgroundColor3 = Color3.fromRGB(55, 55, 75)
+CustomESPBackButton.Text = "← Tab 1"
+CustomESPBackButton.TextColor3 = Color3.fromRGB(255, 230, 120)
+CustomESPBackButton.Font = Enum.Font.SourceSansBold
+CustomESPBackButton.TextSize = 12
+CustomESPBackButton.ZIndex = 4
+CustomESPBackButton.Parent = CustomESPContainer
+Instance.new("UICorner", CustomESPBackButton).CornerRadius = UDim.new(0, 6)
+
 -- ================= PLANET TP UI =================
 
 local PlanetTPNames = {
