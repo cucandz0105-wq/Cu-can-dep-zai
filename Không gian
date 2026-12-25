@@ -2302,6 +2302,57 @@ local function findCustomESPByName(name)
     return results
 end
 
+-- Tạo ESP cho một object
+local function createCustomESP(obj)
+    if not obj or not obj.Parent then
+        return
+    end
+
+    local adornee = obj
+
+    -- Nếu object không phải BasePart hoặc Model,
+    -- thử tìm một phần tử có thể hiển thị ESP bên trong
+    if not obj:IsA("BasePart") and not obj:IsA("Model") then
+        adornee = obj:FindFirstChildWhichIsA("BasePart", true)
+            or obj:FindFirstChildWhichIsA("Model", true)
+    end
+
+    if not adornee then
+        return
+    end
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "CustomESP_Highlight"
+    highlight.Adornee = adornee
+    highlight.FillColor = Color3.fromRGB(255, 255, 255)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.85
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = adornee
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "CustomESP_Label"
+    billboard.Adornee = adornee
+    billboard.Size = UDim2.new(0, 180, 0, 30)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = adornee
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = obj.Name
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextStrokeTransparency = 0.25
+    label.Font = Enum.Font.SourceSansBold
+    label.TextSize = 14
+    label.Parent = billboard
+
+    table.insert(CustomESPObjects, highlight)
+    table.insert(CustomESPObjects, billboard)
+end
+
 -- Mở tab Custom ESP
 CustomESPTabButton.MouseButton1Click:Connect(function()
     if activeTabIndex ~= 1 then return end
