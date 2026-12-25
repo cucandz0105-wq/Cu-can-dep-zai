@@ -2581,10 +2581,15 @@ CustomESPAddButton.MouseButton1Click:Connect(function()
         results = findCustomESPByName(inputText)
     end
 
-    if #results == 0 then
-        CustomESPAddButton.Text = "KHÔNG TÌM THẤY"
-        return
-    end
+if #results == 0 then
+    CustomESPAddButton.Text = "KHÔNG TÌM THẤY"
+
+    task.delay(1.5, function()
+        CustomESPAddButton.Text = "THÊM ESP"
+    end)
+
+    return
+end
 
     local success = saveCustomESP(inputText, results)
 
@@ -2597,6 +2602,9 @@ CustomESPAddButton.MouseButton1Click:Connect(function()
         end
 
         CustomESPAddButton.Text = "ĐÃ THÊM ESP"
+           task.delay(1.5, function()
+            CustomESPAddButton.Text = "THÊM ESP"
+        end)
     end
 end)
 
