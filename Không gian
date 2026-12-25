@@ -1718,7 +1718,7 @@ CustomESPInputLabel.Parent = CustomESPContainer
 -- Ô nhập
 local CustomESPInput = Instance.new("TextBox")
 CustomESPInput.Name = "CustomESPInput"
-CustomESPInput.Size = UDim2.new(1, -30, 0, 38)
+CustomESPInput.Size = UDim2.new(1, -44, 0, 30)
 CustomESPInput.Position = UDim2.new(0, 15, 0, 82)
 CustomESPInput.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
 CustomESPInput.Text = ""
@@ -1732,6 +1732,24 @@ CustomESPInput.TextXAlignment = Enum.TextXAlignment.Left
 CustomESPInput.ZIndex = 4
 CustomESPInput.Parent = CustomESPContainer
 Instance.new("UICorner", CustomESPInput).CornerRadius = UDim.new(0, 6)
+
+local CustomESPClearButton = Instance.new("TextButton")
+CustomESPClearButton.Name = "CustomESPClearButton"
+CustomESPClearButton.Size = UDim2.new(0, 32, 0, 30)
+CustomESPClearButton.Position = UDim2.new(1, -36, 0, 0)
+CustomESPClearButton.BackgroundColor3 = Color3.fromRGB(170, 55, 55)
+CustomESPClearButton.Text = "✕"
+CustomESPClearButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomESPClearButton.Font = Enum.Font.SourceSansBold
+CustomESPClearButton.TextSize = 16
+CustomESPClearButton.ZIndex = 5
+CustomESPClearButton.Parent = CustomESPContainer
+
+Instance.new("UICorner", CustomESPClearButton).CornerRadius = UDim.new(0, 6)
+
+CustomESPClearButton.MouseButton1Click:Connect(function()
+    CustomESPInput.Text = ""
+end)
 
 -- Nút kích hoạt
 local CustomESPButton = Instance.new("TextButton")
