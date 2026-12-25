@@ -2220,6 +2220,23 @@ TabSwitchBtn.MouseButton1Click:Connect(function()
     setActiveTab(activeTabIndex == 1 and 2 or 1)
 end)
 
+-- Mở tab Custom ESP
+CustomESPTabButton.MouseButton1Click:Connect(function()
+    if activeTabIndex ~= 1 then return end
+
+    Tab1Container.Visible = false
+    CustomESPContainer.Visible = true
+end)
+
+-- Quay lại Tab 1
+CustomESPBackButton.MouseButton1Click:Connect(function()
+    CustomESPContainer.Visible = false
+
+    if activeTabIndex == 1 then
+        Tab1Container.Visible = true
+    end
+end)
+
 BackToTab1Button.MouseButton1Click:Connect(function()
     setActiveTab(1)
 end)
