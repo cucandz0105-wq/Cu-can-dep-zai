@@ -2427,31 +2427,6 @@ end
 -- Danh sách ESP đã lưu
 local SavedCustomESP = {}
 
-local function setCustomESPEnabled(enabled)
-    CustomESPActive = enabled
-
-    clearAllCustomESP()
-
-    for _, entry in ipairs(SavedCustomESP) do
-        table.clear(entry.ESPObjects)
-
-        if enabled then
-            for _, obj in ipairs(entry.Objects) do
-                if obj and obj.Parent then
-                    local beforeCount = #CustomESPObjects
-                    createCustomESP(obj)
-
-                    for i = beforeCount + 1, #CustomESPObjects do
-                        table.insert(entry.ESPObjects, CustomESPObjects[i])
-                    end
-                end
-            end
-        end
-    end
-
-    CustomESPButton.Text = enabled and "ESP: ON" or "ESP: OFF"
-end
-
 -- Bật / tắt toàn bộ Custom ESP
 local function setCustomESPEnabled(enabled)
     CustomESPActive = enabled
