@@ -1765,6 +1765,52 @@ CustomESPButton.ZIndex = 4
 CustomESPButton.Parent = CustomESPContainer
 Instance.new("UICorner", CustomESPButton).CornerRadius = UDim.new(0, 6)
 
+-- Nút mở danh sách ESP đã lưu
+local SavedESPDropdownButton = Instance.new("TextButton")
+SavedESPDropdownButton.Name = "SavedESPDropdownButton"
+SavedESPDropdownButton.Size = UDim2.new(1, 0, 0, 30)
+SavedESPDropdownButton.Position = UDim2.new(0, 0, 0, 120)
+SavedESPDropdownButton.BackgroundColor3 = Color3.fromRGB(55, 65, 85)
+SavedESPDropdownButton.Text = "ESP ĐÃ LƯU  ▼"
+SavedESPDropdownButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+SavedESPDropdownButton.Font = Enum.Font.SourceSansBold
+SavedESPDropdownButton.TextSize = 14
+SavedESPDropdownButton.Parent = CustomESPContainer
+
+Instance.new("UICorner", SavedESPDropdownButton).CornerRadius = UDim.new(0, 6)
+
+-- Khung danh sách
+local SavedESPList = Instance.new("ScrollingFrame")
+SavedESPList.Name = "SavedESPList"
+SavedESPList.Size = UDim2.new(1, 0, 0, 130)
+SavedESPList.Position = UDim2.new(0, 0, 0, 155)
+SavedESPList.BackgroundColor3 = Color3.fromRGB(35, 40, 50)
+SavedESPList.ScrollBarThickness = 4
+SavedESPList.CanvasSize = UDim2.new(0, 0, 0, 0)
+SavedESPList.Visible = false
+SavedESPList.Parent = CustomESPContainer
+
+Instance.new("UICorner", SavedESPList).CornerRadius = UDim.new(0, 6)
+
+local SavedESPLayout = Instance.new("UIListLayout")
+SavedESPLayout.Padding = UDim.new(0, 4)
+SavedESPLayout.SortOrder = Enum.SortOrder.LayoutOrder
+SavedESPLayout.Parent = SavedESPList
+
+SavedESPLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    SavedESPList.CanvasSize = UDim2.new(
+        0, 0, 0, SavedESPLayout.AbsoluteContentSize.Y + 5
+    )
+end)
+
+SavedESPDropdownButton.MouseButton1Click:Connect(function()
+    SavedESPList.Visible = not SavedESPList.Visible
+
+    SavedESPDropdownButton.Text = SavedESPList.Visible
+        and "ESP ĐÃ LƯU  ▲"
+        or "ESP ĐÃ LƯU  ▼"
+end)
+
 -- Nút quay lại
 local CustomESPBackButton = Instance.new("TextButton")
 CustomESPBackButton.Name = "CustomESPBackButton"
