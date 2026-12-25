@@ -1765,6 +1765,20 @@ CustomESPButton.ZIndex = 4
 CustomESPButton.Parent = CustomESPContainer
 Instance.new("UICorner", CustomESPButton).CornerRadius = UDim.new(0, 6)
 
+-- Nút thêm đối tượng vào danh sách ESP
+local CustomESPAddButton = Instance.new("TextButton")
+CustomESPAddButton.Name = "CustomESPAddButton"
+CustomESPAddButton.Size = UDim2.new(1, -30, 0, 32)
+CustomESPAddButton.Position = UDim2.new(0, 15, 0, 290)
+CustomESPAddButton.BackgroundColor3 = Color3.fromRGB(55, 95, 155)
+CustomESPAddButton.Text = "THÊM ESP"
+CustomESPAddButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomESPAddButton.Font = Enum.Font.SourceSansBold
+CustomESPAddButton.TextSize = 13
+CustomESPAddButton.ZIndex = 4
+CustomESPAddButton.Parent = CustomESPContainer
+Instance.new("UICorner", CustomESPAddButton).CornerRadius = UDim.new(0, 6)
+
 -- Nút mở danh sách ESP đã lưu
 local SavedESPDropdownButton = Instance.new("TextButton")
 SavedESPDropdownButton.Name = "SavedESPDropdownButton"
