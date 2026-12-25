@@ -1784,13 +1784,13 @@ local SavedESPDropdownButton = Instance.new("TextButton")
 SavedESPDropdownButton.Name = "SavedESPDropdownButton"
 SavedESPDropdownButton.Size = UDim2.new(1, -30, 0, 30)
 SavedESPDropdownButton.Position = UDim2.new(0, 15, 0, 175)
+SavedESPDropdownButton.ZIndex = 5
 SavedESPDropdownButton.BackgroundColor3 = Color3.fromRGB(55, 65, 85)
 SavedESPDropdownButton.Text = "ESP ĐÃ LƯU  ▼"
 SavedESPDropdownButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 SavedESPDropdownButton.Font = Enum.Font.SourceSansBold
 SavedESPDropdownButton.TextSize = 14
 SavedESPDropdownButton.Parent = CustomESPContainer
-
 Instance.new("UICorner", SavedESPDropdownButton).CornerRadius = UDim.new(0, 6)
 
 -- Khung danh sách
@@ -1798,12 +1798,12 @@ local SavedESPList = Instance.new("ScrollingFrame")
 SavedESPList.Name = "SavedESPList"
 SavedESPList.Size = UDim2.new(1, -30, 0, 75)
 SavedESPList.Position = UDim2.new(0, 15, 0, 210)
+SavedESPList.ZIndex = 5
 SavedESPList.BackgroundColor3 = Color3.fromRGB(35, 40, 50)
 SavedESPList.ScrollBarThickness = 4
 SavedESPList.CanvasSize = UDim2.new(0, 0, 0, 0)
 SavedESPList.Visible = false
 SavedESPList.Parent = CustomESPContainer
-
 Instance.new("UICorner", SavedESPList).CornerRadius = UDim.new(0, 6)
 
 local SavedESPLayout = Instance.new("UIListLayout")
@@ -1829,7 +1829,7 @@ end)
 local CustomESPBackButton = Instance.new("TextButton")
 CustomESPBackButton.Name = "CustomESPBackButton"
 CustomESPBackButton.Size = UDim2.new(0, 120, 0, 30)
-CustomESPBackButton.Position = UDim2.new(0, 15, 0, 290)
+CustomESPBackButton.Position = UDim2.new(0, 15, 0, 265)
 CustomESPBackButton.BackgroundColor3 = Color3.fromRGB(55, 55, 75)
 CustomESPBackButton.Text = "← Tab 1"
 CustomESPBackButton.TextColor3 = Color3.fromRGB(255, 230, 120)
