@@ -2582,8 +2582,8 @@ local function refreshSavedESPList()
     end
 end
 
--- Kết nối nút Custom ESP
-CustomESPButton.MouseButton1Click:Connect(function()
+-- Nút thêm đối tượng vào danh sách
+CustomESPAddButton.MouseButton1Click:Connect(function()
     local inputText = CustomESPInput.Text
     inputText = string.gsub(inputText, "^%s*(.-)%s*$", "%1")
 
@@ -2593,7 +2593,7 @@ CustomESPButton.MouseButton1Click:Connect(function()
 
     local results = {}
 
-    -- Có dấu chấm thì xem là đường dẫn
+    -- Có dấu chấm thì tìm theo đường dẫn
     if string.find(inputText, ".", 1, true) then
         local obj = findCustomESPByPath(inputText)
 
@@ -2606,16 +2606,27 @@ CustomESPButton.MouseButton1Click:Connect(function()
     end
 
     if #results == 0 then
-        CustomESPButton.Text = "KHÔNG TÌM THẤY"
+        CustomESPAddButton.Text = "KHÔNG TÌM THẤY"
         return
     end
 
     local success = saveCustomESP(inputText, results)
 
     if success then
-    refreshSavedESPList()
-        CustomESPButton.Text = "ĐÃ THÊM ESP"
+        refreshSavedESPList()
+
+        -- Nếu ESP đang bật thì cập nhật hiển thị
+        if CustomESPActive then
+            setCustomESPEnabled(true)
+        end
+
+        CustomESPAddButton.Text = "ĐÃ THÊM ESP"
     end
+end)
+
+-- Nút bật / tắt Custom ESP
+CustomESPButton.MouseButton1Click:Connect(function()
+    setCustomESPEnabled(not CustomESPActive)
 end)
 
 -- Mở tab Custom ESP
