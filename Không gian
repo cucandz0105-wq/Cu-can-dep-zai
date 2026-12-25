@@ -2463,6 +2463,57 @@ local function removeSavedCustomESP(index)
     table.remove(SavedCustomESP, index)
 end
 
+-- Cập nhật danh sách ESP đã lưu
+local function refreshSavedESPList()
+    -- Xoá các hàng cũ
+    for _, child in ipairs(SavedESPList:GetChildren()) do
+        if child:IsA("Frame") then
+            child:Destroy()
+        end
+    end
+
+    -- Tạo lại từng hàng
+    for index, entry in ipairs(SavedCustomESP) do
+        local row = Instance.new("Frame")
+        row.Name = "SavedESP_Row"
+        row.Size = UDim2.new(1, -8, 0, 30)
+        row.BackgroundColor3 = Color3.fromRGB(55, 60, 75)
+        row.LayoutOrder = index
+        row.Parent = SavedESPList
+
+        Instance.new("UICorner", row).CornerRadius = UDim.new(0, 5)
+
+        local nameLabel = Instance.new("TextLabel")
+        nameLabel.Size = UDim2.new(1, -48, 1, 0)
+        nameLabel.Position = UDim2.new(0, 8, 0, 0)
+        nameLabel.BackgroundTransparency = 1
+        nameLabel.Text = entry.Name
+        nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        nameLabel.Font = Enum.Font.SourceSans
+        nameLabel.TextSize = 13
+        nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+        nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+        nameLabel.Parent = row
+
+        local deleteButton = Instance.new("TextButton")
+        deleteButton.Size = UDim2.new(0, 38, 0, 24)
+        deleteButton.Position = UDim2.new(1, -42, 0.5, -12)
+        deleteButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+        deleteButton.Text = "X"
+        deleteButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        deleteButton.Font = Enum.Font.SourceSansBold
+        deleteButton.TextSize = 13
+        deleteButton.Parent = row
+
+        Instance.new("UICorner", deleteButton).CornerRadius = UDim.new(0, 5)
+
+        deleteButton.MouseButton1Click:Connect(function()
+            removeSavedCustomESP(index)
+            refreshSavedESPList()
+        end)
+    end
+end
+
 -- Kết nối nút Custom ESP
 CustomESPButton.MouseButton1Click:Connect(function()
     local inputText = CustomESPInput.Text
@@ -2494,6 +2545,8 @@ CustomESPButton.MouseButton1Click:Connect(function()
     local success = saveCustomESP(inputText, results)
 
     if success then
+    refreshSavedESPList()
+end
         CustomESPButton.Text = "ĐÃ THÊM ESP"
     end
 end)
