@@ -2201,6 +2201,7 @@ local function setActiveTab(tabIndex)
     activeTabIndex = tabIndex
     if tabIndex == 2 then
         Tab1Container.Visible = false
+        CustomESPContainer.Visible = false
         Tab2Container.Visible = true
         TabSwitchBtn.Text = "Tab 1: Chức Năng"
         TabSwitchBtn.BackgroundColor3 = Color3.fromRGB(45, 95, 70)
@@ -2209,6 +2210,7 @@ local function setActiveTab(tabIndex)
     else
         Tab1Container.Visible = true
         Tab2Container.Visible = false
+        CustomESPContainer.Visible = false
         TabSwitchBtn.Text = "Tab 2: Farm"
         TabSwitchBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 75)
         TabSwitchBtn.TextColor3 = Color3.fromRGB(255, 230, 120)
