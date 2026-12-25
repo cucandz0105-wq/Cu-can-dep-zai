@@ -2424,13 +2424,6 @@ local function saveCustomESP(displayName, objects)
     for _, obj in ipairs(objects) do
         if obj and obj.Parent then
             table.insert(entry.Objects, obj)
-
-            local beforeCount = #CustomESPObjects
-            createCustomESP(obj)
-
-            for i = beforeCount + 1, #CustomESPObjects do
-                table.insert(entry.ESPObjects, CustomESPObjects[i])
-            end
         end
     end
 
