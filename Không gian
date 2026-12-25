@@ -1574,7 +1574,7 @@ GodButton.Parent = LeftFrame
 Instance.new("UICorner", GodButton).CornerRadius = UDim.new(0, 6)
 
 local ESPButton = Instance.new("TextButton")
-ESPButton.Size = UDim2.new(0.48, 0, 0, 32)
+ESPButton.Size = UDim2.new(0.38, 0, 0, 32)
 ESPButton.Position = UDim2.new(0, 0, 0, 79)
 ESPButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
 ESPButton.Text = "Crate ESP: OFF"
@@ -1586,8 +1586,8 @@ ESPButton.Parent = LeftFrame
 Instance.new("UICorner", ESPButton).CornerRadius = UDim.new(0, 6)
 
 local OrbESPButton = Instance.new("TextButton")
-OrbESPButton.Size = UDim2.new(0.48, 0, 0, 32)
-OrbESPButton.Position = UDim2.new(0.52, 0, 0, 79)
+OrbESPButton.Size = UDim2.new(0.38, 0, 0, 32)
+OrbESPButton.Position = UDim2.new(0.40, 0, 0, 79)
 OrbESPButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
 OrbESPButton.Text = "Orb ESP: OFF"
 OrbESPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -1596,6 +1596,19 @@ OrbESPButton.TextSize = 12
 OrbESPButton.ZIndex = 4
 OrbESPButton.Parent = LeftFrame
 Instance.new("UICorner", OrbESPButton).CornerRadius = UDim.new(0, 6)
+
+local CustomESPTabButton = Instance.new("TextButton")
+CustomESPTabButton.Name = "CustomESPTabButton"
+CustomESPTabButton.Size = UDim2.new(0.19, 0, 0, 32)
+CustomESPTabButton.Position = UDim2.new(0.80, 0, 0, 79)
+CustomESPTabButton.BackgroundColor3 = Color3.fromRGB(235, 190, 45)
+CustomESPTabButton.Text = "ESP +"
+CustomESPTabButton.TextColor3 = Color3.fromRGB(30, 30, 30)
+CustomESPTabButton.Font = Enum.Font.SourceSansBold
+CustomESPTabButton.TextSize = 12
+CustomESPTabButton.ZIndex = 4
+CustomESPTabButton.Parent = LeftFrame
+Instance.new("UICorner", CustomESPTabButton).CornerRadius = UDim.new(0, 6)
 
 local FlashButton = Instance.new("TextButton")
 FlashButton.Size = UDim2.new(1, 0, 0, 32)
