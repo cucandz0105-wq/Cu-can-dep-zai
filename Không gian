@@ -2523,6 +2523,7 @@ local function refreshSavedESPList()
         row.Size = UDim2.new(1, -8, 0, 30)
         row.BackgroundColor3 = Color3.fromRGB(55, 60, 75)
         row.LayoutOrder = index
+        row.ZIndex = 6
         row.Parent = SavedESPList
 
         Instance.new("UICorner", row).CornerRadius = UDim.new(0, 5)
@@ -2537,6 +2538,7 @@ local function refreshSavedESPList()
         nameLabel.TextSize = 13
         nameLabel.TextXAlignment = Enum.TextXAlignment.Left
         nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+        nameLabel.ZIndex = 7
         nameLabel.Parent = row
 
         local deleteButton = Instance.new("TextButton")
@@ -2547,6 +2549,7 @@ local function refreshSavedESPList()
         deleteButton.TextColor3 = Color3.fromRGB(255, 255, 255)
         deleteButton.Font = Enum.Font.SourceSansBold
         deleteButton.TextSize = 13
+        deleteButton.ZIndex = 7
         deleteButton.Parent = row
 
         Instance.new("UICorner", deleteButton).CornerRadius = UDim.new(0, 5)
