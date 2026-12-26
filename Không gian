@@ -2134,11 +2134,22 @@ CustomTPResultsToggle.ZIndex = 5
 CustomTPResultsToggle.Parent = RightFrame
 Instance.new("UICorner", CustomTPResultsToggle).CornerRadius = UDim.new(0, 7)
 
+local function UpdateCustomTPLayout()
+    local resultsShown = CustomTPMode
+        and CustomTPResultsVisible
+        and CustomTPResults.Visible
+
+    local tpY = resultsShown and 268 or 120
+
+    PlanetTPButton.Position = UDim2.new(0, 0, 0, tpY)
+end
+
 CustomTPResultsToggle.MouseButton1Click:Connect(function()
     CustomTPResultsVisible = not CustomTPResultsVisible
 
     CustomTPResults.Visible = CustomTPResultsVisible
     CustomTPResultsToggle.Text = CustomTPResultsVisible and "−" or "+"
+        UpdateCustomTPLayout()
 end)
 
 CustomTPModeButton.MouseButton1Click:Connect(function()
