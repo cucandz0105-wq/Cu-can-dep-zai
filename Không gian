@@ -2385,8 +2385,8 @@ local function createCustomESP(obj)
     local highlight = Instance.new("Highlight")
     highlight.Name = "CustomESP_Highlight"
     highlight.Adornee = adornee
-    highlight.FillColor = Color3.fromRGB(255, 255, 255)
-    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillColor = Color3.fromRGB(255, 105, 180)
+    highlight.OutlineColor = Color3.fromRGB(255, 105, 180)
     highlight.FillTransparency = 0.85
     highlight.OutlineTransparency = 0
     highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
@@ -2404,7 +2404,7 @@ local function createCustomESP(obj)
     label.Size = UDim2.new(1, 0, 1, 0)
     label.BackgroundTransparency = 1
     label.Text = obj.Name
-    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextColor3 = Color3.fromRGB(255, 105, 180)
     label.TextStrokeTransparency = 0.25
     label.Font = Enum.Font.SourceSansBold
     label.TextSize = 14
