@@ -2543,6 +2543,8 @@ local function UpdateTPMode()
     PlanetTPDropdown.Visible = not savedMode
     PlanetTPButton.Visible = not savedMode
     PlanetTPList.Visible = false
+        CustomSearchInput.Visible = not savedMode
+    CustomSearchResults.Visible = false
 end
 
 TPModeSwitchBtn.MouseButton1Click:Connect(function()
