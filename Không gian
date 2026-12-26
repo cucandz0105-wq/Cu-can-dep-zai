@@ -777,6 +777,9 @@ local function getPlanetDestination(planetName)
         H = 350
     elseif planetName == "Sedna" then
         H = 90
+    elseif planetName == "Phobos" or
+           planetName == "Deimos" then
+        H = 80
     end
 
     return targetPrimary.Position + Vector3.new(0, H, 0)
