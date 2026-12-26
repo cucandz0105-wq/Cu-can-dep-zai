@@ -777,6 +777,38 @@ local function getPlanetDestination(planetName)
     return targetPrimary.Position + Vector3.new(0, H, 0)
 end
 
+-- Tìm vật thể tùy chỉnh cho Custom TP
+local function findCustomTPTargets(query)
+    local results = {}
+
+    query = tostring(query or "")
+    query = string.gsub(query, "^%s*(.-)%s*$", "%1")
+    query = string.lower(query)
+
+    if query == "" then
+        return results
+    end
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        local objectName = string.lower(obj.Name)
+        local objectPath = string.lower(obj:GetFullName())
+
+        if string.find(objectName, query, 1, true)
+            or string.find(objectPath, query, 1, true) then
+
+            local hasPosition = obj:IsA("BasePart")
+                or obj:IsA("Model")
+                or obj:IsA("Attachment")
+
+            if hasPosition then
+                table.insert(results, obj)
+            end
+        end
+    end
+
+    return results
+end
+
 -- Freeze Manager riêng cho Planet TP
 local PlanetTPFrozenRocketModel = nil
 local PlanetTPFrozenRocketState = nil
