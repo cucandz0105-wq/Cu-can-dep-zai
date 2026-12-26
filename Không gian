@@ -2057,6 +2057,31 @@ ButtonStroke.Color = Color3.fromRGB(100, 190, 255)
 ButtonStroke.Thickness = 1.5
 ButtonStroke.Parent = PlanetTPButton
 
+-- Custom TP Mode Toggle
+local CustomTPMode = false
+
+local CustomTPModeButton = Instance.new("TextButton")
+CustomTPModeButton.Name = "CustomTPModeButton"
+CustomTPModeButton.Size = UDim2.new(1, -3, 0, 30)
+CustomTPModeButton.Position = UDim2.new(0, 0, 0, 120)
+CustomTPModeButton.BackgroundColor3 = Color3.fromRGB(90, 65, 150)
+CustomTPModeButton.Text = "CUSTOM MODE: OFF"
+CustomTPModeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomTPModeButton.Font = Enum.Font.GothamBold
+CustomTPModeButton.TextSize = 12
+CustomTPModeButton.Parent = RightFrame
+CustomTPModeButton.ZIndex = 4
+
+Instance.new("UICorner", CustomTPModeButton).CornerRadius = UDim.new(0, 7)
+
+CustomTPModeButton.MouseButton1Click:Connect(function()
+    CustomTPMode = not CustomTPMode
+
+    CustomTPModeButton.Text = CustomTPMode
+        and "CUSTOM MODE: ON"
+        or "CUSTOM MODE: OFF"
+end)
+
 -- Run Planet TP
 PlanetTPButton.MouseButton1Click:Connect(function()
     if PlanetTPBusy then
@@ -2165,6 +2190,7 @@ local function UpdateTPMode()
 
     PlanetTPDropdown.Visible = not savedMode
     PlanetTPButton.Visible = not savedMode
+    CustomTPModeButton.Visible = not savedMode
     PlanetTPList.Visible = false
 end
 
