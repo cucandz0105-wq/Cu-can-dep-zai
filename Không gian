@@ -809,6 +809,78 @@ local function findCustomTPTargets(query)
     return results
 end
 
+-- Tính vị trí phía trên vật thể cho Custom TP
+local function getCustomTPDestination(target)
+    if not target
+        or not target:IsA("Instance")
+        or not target:IsDescendantOf(Workspace) then
+        warn("[CustomTP] Đối tượng không hợp lệ")
+        return nil
+    end
+
+    local centerPos
+    local objectSize = Vector3.zero
+
+    -- Model: lấy tâm và kích thước toàn bộ Model
+    if target:IsA("Model") then
+        local success, boundingCFrame, boundingSize =
+            pcall(function()
+                local cf, size = target:GetBoundingBox()
+                return cf, size
+            end)
+
+        if not success then
+            warn("[CustomTP] Không lấy được BoundingBox của Model")
+            return nil
+        end
+
+        centerPos = boundingCFrame.Position
+        objectSize = boundingSize
+
+    -- Part: lấy vị trí và kích thước Part
+    elseif target:IsA("BasePart") then
+        centerPos = target.Position
+        objectSize = target.Size
+
+    -- Attachment: lấy tọa độ thế giới
+    elseif target:IsA("Attachment") then
+        centerPos = target.WorldPosition
+
+    else
+        warn("[CustomTP] Loại đối tượng chưa được hỗ trợ")
+        return nil
+    end
+
+    -- Khoảng cách an toàn phía trên vật thể
+    local clearance = math.max(25, objectSize.Y * 0.15)
+
+    local height = objectSize.Y / 2 + clearance
+
+    return centerPos + Vector3.new(0, height, 0)
+end
+
+-- Nhận diện Planet hoặc vật thể thường cho Custom TP
+local function getCustomTPDestinationForTarget(target)
+    if not target then
+        return nil
+    end
+
+    -- Nếu tên trùng Planet trong CelestialBodies
+    if CelestialBodies[target.Name] then
+        local planetPos = getPlanetDestination(target.Name)
+
+        if not planetPos then
+            warn("[CustomTP] Chưa lấy được vị trí Planet:", target.Name)
+            return nil
+        end
+
+        return planetPos
+    end
+
+    -- Không phải Planet: dùng tọa độ Custom TP
+    return getCustomTPDestination(target)
+end
+
 -- Freeze Manager riêng cho Planet TP
 local PlanetTPFrozenRocketModel = nil
 local PlanetTPFrozenRocketState = nil
@@ -1441,6 +1513,132 @@ end
 
         if not success then
             warn("[PlanetTP] Lỗi:", result)
+        end
+    end
+
+    return success and result == true
+end
+
+-- Custom TP dùng chung hệ thống Shuttle với Planet TP
+local function runCustomTP(target)
+    if PlanetTPBusy then
+        warn("[CustomTP] Đang có chuyến TP khác chạy")
+        return false
+    end
+
+    if _G.AutoFarmUmbriel then
+        warn("[CustomTP] Hãy tắt Farm trước")
+        return false
+    end
+
+    if not target
+        or not target:IsDescendantOf(Workspace) then
+        warn("[CustomTP] Đối tượng không hợp lệ")
+        return false
+    end
+
+    local rocket = getNearestPlanetTPShuttle()
+
+    if not isValidRocketModel(rocket) then
+        warn("[CustomTP] Không tìm thấy Shuttle")
+        return false
+    end
+
+    if PlanetTPFrozenRocketModel
+        and PlanetTPFrozenRocketModel ~= rocket then
+        warn("[CustomTP] Đang có Shuttle khác được Freeze")
+        return false
+    end
+
+    PlanetTPBusy = true
+
+    local success, result = pcall(function()
+
+        -- Bước 1: Chuẩn bị Shuttle và lên tàu
+        if not planetTPPrepareShuttle(rocket) then
+            return false
+        end
+
+        if not isValidRocketModel(rocket)
+            or not Api.isSeatedInRocket(rocket) then
+            warn("[CustomTP] Chưa xác nhận được ghế")
+            return false
+        end
+
+        -- Bước 2: Rời hành tinh hiện tại
+        local currentPlanetPos = getCurrentPlanetPosition()
+
+        if not planetTPLeaveCurrentPlanet(
+            rocket,
+            currentPlanetPos
+        ) then
+            return false
+        end
+
+        -- Bước 3: Tìm tọa độ đích
+        warn("[CustomTP] Đang tìm tọa độ đích...")
+
+        local destPos = nil
+        local startTime = os.clock()
+
+        while os.clock() - startTime < 20 do
+            if not isValidRocketModel(rocket)
+                or not Api.isSeatedInRocket(rocket) then
+                return false
+            end
+
+            if not target:IsDescendantOf(Workspace) then
+                warn("[CustomTP] Đối tượng đã biến mất")
+                return false
+            end
+
+            destPos = getCustomTPDestinationForTarget(target)
+
+            if destPos then
+                break
+            end
+
+            task.wait(0.5)
+        end
+
+        if not destPos then
+            warn("[CustomTP] Không lấy được tọa độ đích")
+            return false
+        end
+
+        -- Bước 4: TP Shuttle
+        if not planetTPTeleportShuttle(rocket, destPos) then
+            return false
+        end
+
+        -- Bước 5: Chờ người chơi rời Shuttle
+        return planetTPExitShuttle(rocket)
+    end)
+
+    -- Kết thúc chuyến Custom TP
+    PlanetTPBusy = false
+
+    if not (success and result == true) then
+        if not Api.isSeatedInRocket(rocket) then
+            planetTPUnfreezeShuttle()
+        end
+    end
+
+    -- Xử lý hàng đợi Planet TP nếu có
+    if success and result == true then
+        local queuedPlanet = PlanetTPQueuedPlanet
+        PlanetTPQueuedPlanet = nil
+
+        if queuedPlanet then
+            task.defer(function()
+                runPlanetTP(queuedPlanet)
+            end)
+        end
+    else
+        PlanetTPQueuedPlanet = nil
+
+        if not success then
+            warn("[CustomTP] Lỗi:", result)
         end
     end
 
