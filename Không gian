@@ -2199,6 +2199,7 @@ local function closePlanetDropdown()
         if state == Enum.PlaybackState.Completed and not dropdownOpen then
             PlanetTPList.Visible = false
             PlanetTPButton.Visible = true
+            CustomSearchInput.Visible = true
         end
     end)
 end
@@ -2214,6 +2215,7 @@ PlanetTPDropdown.MouseButton1Click:Connect(function()
         end
 
         PlanetTPButton.Visible = false
+        CustomSearchInput.Visible = false
         PlanetTPList.Visible = true
         PlanetTPList.Size = UDim2.new(1, -4, 0, 0)
         PlanetTPList.BackgroundTransparency = 1
@@ -2294,7 +2296,7 @@ end
 PlanetTPButton = Instance.new("TextButton")
 PlanetTPButton.Name = "PlanetTPButton"
 PlanetTPButton.Size = UDim2.new(1, -3, 0, 32)
-PlanetTPButton.Position = UDim2.new(0, 0, 0, 80)
+PlanetTPButton.Position = UDim2.new(0, 0, 0, 120)
 PlanetTPButton.BackgroundColor3 = Color3.fromRGB(25, 110, 200)
 PlanetTPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 PlanetTPButton.Font = Enum.Font.GothamBold
