@@ -1533,6 +1533,11 @@ end
 
 -- Custom TP dùng chung hệ thống Shuttle với Planet TP
 runCustomTP = function(target)
+
+    local targetName = target and target.Name
+    local isKnownPlanet = targetName ~= nil
+        and CelestialBodies[targetName] ~= nil
+
     if PlanetTPBusy then
         warn("[CustomTP] Đang có chuyến TP khác chạy")
         return false
@@ -1544,7 +1549,8 @@ runCustomTP = function(target)
     end
 
     if not target
-        or not target:IsDescendantOf(Workspace) then
+        or (not isKnownPlanet
+            and not target:IsDescendantOf(Workspace)) then
         warn("[CustomTP] Đối tượng không hợp lệ")
         return false
     end
@@ -1599,12 +1605,16 @@ runCustomTP = function(target)
                 return false
             end
 
-            if not target:IsDescendantOf(Workspace) then
-                warn("[CustomTP] Đối tượng đã biến mất")
-                return false
-            end
+                        if isKnownPlanet then
+                destPos = getPlanetDestination(targetName)
+            else
+                if not target:IsDescendantOf(Workspace) then
+                    warn("[CustomTP] Đối tượng đã biến mất")
+                    return false
+                end
 
-            destPos = getCustomTPDestinationForTarget(target)
+                destPos = getCustomTPDestinationForTarget(target)
+            end
 
             if destPos then
                 break
