@@ -2106,6 +2106,31 @@ DropdownStroke.Color = Color3.fromRGB(45, 130, 220)
 DropdownStroke.Thickness = 1.5
 DropdownStroke.Parent = PlanetTPDropdown
 
+-- Custom TP Search
+local SelectedCustomTarget = nil
+
+local CustomSearchInput = Instance.new("TextBox")
+CustomSearchInput.Name = "CustomSearchInput"
+CustomSearchInput.Size = UDim2.new(1, -3, 0, 32)
+CustomSearchInput.Position = UDim2.new(0, 0, 0, 80)
+CustomSearchInput.BackgroundColor3 = Color3.fromRGB(35, 45, 60)
+CustomSearchInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomSearchInput.PlaceholderColor3 = Color3.fromRGB(160, 175, 195)
+CustomSearchInput.PlaceholderText = "Nhập tên Model / Part..."
+CustomSearchInput.Text = ""
+CustomSearchInput.Font = Enum.Font.Gotham
+CustomSearchInput.TextSize = 12
+CustomSearchInput.ClearTextOnFocus = false
+CustomSearchInput.Parent = RightFrame
+
+Instance.new("UICorner", CustomSearchInput).CornerRadius =
+    UDim.new(0, 8)
+
+local CustomSearchStroke = Instance.new("UIStroke")
+CustomSearchStroke.Color = Color3.fromRGB(70, 150, 220)
+CustomSearchStroke.Thickness = 1
+CustomSearchStroke.Parent = CustomSearchInput
+
 -- Dropdown list (opens upward)
 local PlanetTPList = Instance.new("ScrollingFrame")
 PlanetTPList.Name = "PlanetTPList"
