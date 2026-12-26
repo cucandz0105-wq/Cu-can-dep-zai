@@ -2167,7 +2167,7 @@ CustomTPModeButton.MouseButton1Click:Connect(function()
     PlanetTPList.Visible = false
 
     CustomTPInput.Visible = CustomTPMode
-    CustomTPResults.Visible = CustomTPMode
+    CustomTPResults.Visible = CustomTPMode and CustomTPResultsVisible
     CustomTPResultsToggle.Visible = CustomTPMode
     UpdateCustomTPLayout()
     
