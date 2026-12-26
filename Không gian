@@ -2063,7 +2063,7 @@ local CustomTPMode = false
 local CustomTPModeButton = Instance.new("TextButton")
 CustomTPModeButton.Name = "CustomTPModeButton"
 CustomTPModeButton.Size = UDim2.new(1, -3, 0, 30)
-CustomTPModeButton.Position = UDim2.new(0, 0, 0, 120)
+CustomTPModeButton.Position = UDim2.new(0, 0, 0, 40)
 CustomTPModeButton.BackgroundColor3 = Color3.fromRGB(90, 65, 150)
 CustomTPModeButton.Text = "CUSTOM MODE: OFF"
 CustomTPModeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2078,7 +2078,7 @@ Instance.new("UICorner", CustomTPModeButton).CornerRadius = UDim.new(0, 7)
 local CustomTPInput = Instance.new("TextBox")
 CustomTPInput.Name = "CustomTPInput"
 CustomTPInput.Size = UDim2.new(1, -40, 0, 32)
-CustomTPInput.Position = UDim2.new(0, 0, 0, 160)
+CustomTPInput.Position = UDim2.new(0, 0, 0, 80)
 CustomTPInput.BackgroundColor3 = Color3.fromRGB(25, 35, 50)
 CustomTPInput.Text = ""
 CustomTPInput.PlaceholderText = "Tìm hành tinh / vật thể..."
@@ -2096,7 +2096,7 @@ Instance.new("UICorner", CustomTPInput).CornerRadius = UDim.new(0, 7)
 local CustomTPResults = Instance.new("ScrollingFrame")
 CustomTPResults.Name = "CustomTPResults"
 CustomTPResults.Size = UDim2.new(1, -3, 0, 140)
-CustomTPResults.Position = UDim2.new(0, 0, 0, 200)
+CustomTPResults.Position = UDim2.new(0, 0, 0, 120)
 CustomTPResults.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
 CustomTPResults.BorderSizePixel = 0
 CustomTPResults.ScrollBarThickness = 4
@@ -2118,14 +2118,14 @@ CustomTPResultsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fu
 end)
 
 -- Hide / Show Custom TP Results
-local CustomTPResultsVisible = true
+local CustomTPResultsVisible = false
 
 local CustomTPResultsToggle = Instance.new("TextButton")
 CustomTPResultsToggle.Name = "CustomTPResultsToggle"
 CustomTPResultsToggle.Size = UDim2.new(0, 32, 0, 32)
-CustomTPResultsToggle.Position = UDim2.new(1, -32, 0, 160)
+CustomTPResultsToggle.Position = UDim2.new(1, -32, 0, 80)
 CustomTPResultsToggle.BackgroundColor3 = Color3.fromRGB(55, 75, 105)
-CustomTPResultsToggle.Text = "−"
+CustomTPResultsToggle.Text = "+"
 CustomTPResultsToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
 CustomTPResultsToggle.Font = Enum.Font.GothamBold
 CustomTPResultsToggle.TextSize = 18
