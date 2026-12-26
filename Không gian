@@ -2287,6 +2287,8 @@ for index, planetName in ipairs(PlanetTPNames) do
 
     option.MouseButton1Click:Connect(function()
         SelectedPlanet = planetName
+        SelectedCustomTarget = nil
+        CustomSearchInput.Text = ""
         PlanetTPDropdown.Text = "Planet: " .. planetName .. " ▼"
         closePlanetDropdown()
     end)
