@@ -1632,16 +1632,16 @@ end
                 return false
             end
 
-                        if isKnownPlanet then
-                destPos = getPlanetDestination(targetName)
-            else
-                if not target:IsDescendantOf(Workspace) then
-                    warn("[CustomTP] Đối tượng đã biến mất")
-                    return false
-                end
+if isKnownPlanet then
+    destPos = cachedPlanetDest
+else
+    if not target:IsDescendantOf(Workspace) then
+        warn("[CustomTP] Đối tượng đã biến mất")
+        return false
+    end
 
-                destPos = getCustomTPDestinationForTarget(target)
-            end
+    destPos = getCustomTPDestinationForTarget(target)
+end
 
             if destPos then
                 break
