@@ -2080,6 +2080,60 @@ CustomTPModeButton.MouseButton1Click:Connect(function()
     CustomTPModeButton.Text = CustomTPMode
         and "CUSTOM MODE: ON"
         or "CUSTOM MODE: OFF"
+
+    PlanetTPDropdown.Visible = not CustomTPMode
+    PlanetTPButton.Visible = not CustomTPMode
+    PlanetTPList.Visible = false
+
+    CustomTPInput.Visible = CustomTPMode
+    CustomTPResults.Visible = CustomTPMode
+
+    if CustomTPMode then
+        closePlanetDropdown()
+    end
+end)
+
+-- Custom TP Search Input
+local CustomTPInput = Instance.new("TextBox")
+CustomTPInput.Name = "CustomTPInput"
+CustomTPInput.Size = UDim2.new(1, -3, 0, 32)
+CustomTPInput.Position = UDim2.new(0, 0, 0, 160)
+CustomTPInput.BackgroundColor3 = Color3.fromRGB(25, 35, 50)
+CustomTPInput.Text = ""
+CustomTPInput.PlaceholderText = "Tìm hành tinh / vật thể..."
+CustomTPInput.PlaceholderColor3 = Color3.fromRGB(150, 160, 180)
+CustomTPInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+CustomTPInput.Font = Enum.Font.Gotham
+CustomTPInput.TextSize = 13
+CustomTPInput.ClearTextOnFocus = false
+CustomTPInput.Visible = false
+CustomTPInput.ZIndex = 4
+CustomTPInput.Parent = RightFrame
+Instance.new("UICorner", CustomTPInput).CornerRadius = UDim.new(0, 7)
+
+-- Custom TP Search Results
+local CustomTPResults = Instance.new("ScrollingFrame")
+CustomTPResults.Name = "CustomTPResults"
+CustomTPResults.Size = UDim2.new(1, -3, 0, 140)
+CustomTPResults.Position = UDim2.new(0, 0, 0, 200)
+CustomTPResults.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+CustomTPResults.BorderSizePixel = 0
+CustomTPResults.ScrollBarThickness = 4
+CustomTPResults.CanvasSize = UDim2.new(0, 0, 0, 0)
+CustomTPResults.Visible = false
+CustomTPResults.ZIndex = 4
+CustomTPResults.Parent = RightFrame
+Instance.new("UICorner", CustomTPResults).CornerRadius = UDim.new(0, 7)
+
+local CustomTPResultsLayout = Instance.new("UIListLayout")
+CustomTPResultsLayout.Padding = UDim.new(0, 3)
+CustomTPResultsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+CustomTPResultsLayout.Parent = CustomTPResults
+
+CustomTPResultsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    CustomTPResults.CanvasSize = UDim2.new(
+        0, 0, 0, CustomTPResultsLayout.AbsoluteContentSize.Y + 6
+    )
 end)
 
 -- Run Planet TP
