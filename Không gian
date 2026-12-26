@@ -1527,6 +1527,7 @@ else
 
     if not success then
         warn("[PlanetTP] Lỗi:", result)
+        end
     end
 end
 
@@ -1663,6 +1664,7 @@ else
 
     if not success then
         warn("[CustomTP] Lỗi:", result)
+        end
     end
 end
 
