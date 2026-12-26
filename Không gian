@@ -2144,6 +2144,11 @@ CustomSearchInput.Text = ""
 CustomSearchInput.Font = Enum.Font.Gotham
 CustomSearchInput.TextSize = 12
 CustomSearchInput.ClearTextOnFocus = false
+CustomSearchInput.ZIndex = 6
+CustomSearchInput.BackgroundTransparency = 0
+CustomSearchInput.TextTransparency = 0
+CustomSearchInput.TextXAlignment = Enum.TextXAlignment.Left
+CustomSearchInput.TextEditable = true
 CustomSearchInput.Parent = RightFrame
 
 Instance.new("UICorner", CustomSearchInput).CornerRadius =
