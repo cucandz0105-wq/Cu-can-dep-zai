@@ -2406,10 +2406,20 @@ ButtonStroke.Parent = PlanetTPButton
 -- Run Planet TP
 PlanetTPButton.MouseButton1Click:Connect(function()
     if PlanetTPBusy then
+    if SelectedCustomTarget then
+        PlanetTPQueuedCustomTarget = SelectedCustomTarget
+        PlanetTPQueuedPlanet = nil
+
+        print("[CustomTP] Đã xếp hàng:", SelectedCustomTarget:GetFullName())
+    else
         PlanetTPQueuedPlanet = SelectedPlanet
+        PlanetTPQueuedCustomTarget = nil
+
         print("[PlanetTP] Đã xếp hàng:", SelectedPlanet)
-        return
     end
+
+    return
+end
 
     PlanetTPButton.Active = true
     PlanetTPButton.Text = "TP..."
