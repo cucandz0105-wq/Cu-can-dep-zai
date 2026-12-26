@@ -1498,28 +1498,36 @@ if not (success and result == true) then
     end
 end
 
-    -- Chỉ lấy chuyến tiếp theo nếu chuyến hiện tại thành công
-    if success and result == true then
-        local queuedPlanet = PlanetTPQueuedPlanet
-        PlanetTPQueuedPlanet = nil
+-- Xử lý chuyến tiếp theo nếu chuyến hiện tại thành công
+if success and result == true then
+    local queuedCustomTarget = PlanetTPQueuedCustomTarget
+    local queuedPlanet = PlanetTPQueuedPlanet
 
-        if queuedPlanet then
-            print("[PlanetTP] Bắt đầu chuyến tiếp theo:", queuedPlanet)
+    PlanetTPQueuedCustomTarget = nil
+    PlanetTPQueuedPlanet = nil
 
-            task.defer(function()
-                runPlanetTP(queuedPlanet)
-            end)
-        end
-    else
-        -- Chuyến thất bại: hủy hàng đợi
-        PlanetTPQueuedPlanet = nil
+    if queuedCustomTarget then
+        print("[CustomTP] Bắt đầu chuyến tiếp theo:", queuedCustomTarget:GetFullName())
 
-        if not success then
-            warn("[PlanetTP] Lỗi:", result)
-        end
+        task.defer(function()
+            runCustomTP(queuedCustomTarget)
+        end)
+
+    elseif queuedPlanet then
+        print("[PlanetTP] Bắt đầu chuyến tiếp theo:", queuedPlanet)
+
+        task.defer(function()
+            runPlanetTP(queuedPlanet)
+        end)
     end
+else
+    -- Chuyến thất bại: hủy toàn bộ hàng đợi
+    PlanetTPQueuedCustomTarget = nil
+    PlanetTPQueuedPlanet = nil
 
-    return success and result == true
+    if not success then
+        warn("[PlanetTP] Lỗi:", result)
+    end
 end
 
 -- Custom TP dùng chung hệ thống Shuttle với Planet TP
@@ -1627,25 +1635,35 @@ runCustomTP = function(target)
         end
     end
 
-    -- Xử lý hàng đợi Planet TP nếu có
-    if success and result == true then
-        local queuedPlanet = PlanetTPQueuedPlanet
-        PlanetTPQueuedPlanet = nil
+-- Xử lý chuyến tiếp theo nếu chuyến hiện tại thành công
+if success and result == true then
+    local queuedCustomTarget = PlanetTPQueuedCustomTarget
+    local queuedPlanet = PlanetTPQueuedPlanet
 
-        if queuedPlanet then
-            task.defer(function()
-                runPlanetTP(queuedPlanet)
-            end)
-        end
-    else
-        PlanetTPQueuedPlanet = nil
+    PlanetTPQueuedCustomTarget = nil
+    PlanetTPQueuedPlanet = nil
 
-        if not success then
-            warn("[CustomTP] Lỗi:", result)
-        end
+    if queuedCustomTarget then
+        print("[CustomTP] Bắt đầu chuyến tiếp theo:", queuedCustomTarget:GetFullName())
+
+        task.defer(function()
+            runCustomTP(queuedCustomTarget)
+        end)
+
+    elseif queuedPlanet then
+        print("[PlanetTP] Bắt đầu chuyến tiếp theo:", queuedPlanet)
+
+        task.defer(function()
+            runPlanetTP(queuedPlanet)
+        end)
     end
+else
+    PlanetTPQueuedCustomTarget = nil
+    PlanetTPQueuedPlanet = nil
 
-    return success and result == true
+    if not success then
+        warn("[CustomTP] Lỗi:", result)
+    end
 end
 
 -- =====================================================================
