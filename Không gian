@@ -90,7 +90,7 @@ local CelestialBodies = {
     ["Triton"]    = {Path = "Workspace.Planets.Triton",    PrimaryPart = "Center"},
     ["Mars"]      = {Path = "Workspace.Planets.Mars",      PrimaryPart = "Center"},
     ["Phobos"]    = {Path = "Workspace.Planetoids.Phobos", PrimaryPart = "Skin"},
-    ["Deimos"].   = {Path = "Workspace.Planetoids.Deimos", PrimaryPart = "Skin"},
+    ["Deimos"]    = {Path = "Workspace.Planetoids.Deimos", PrimaryPart = "Skin"},
     ["Ganymede"]  = {Path = "Workspace.Planets.Ganymede",  PrimaryPart = "Center"},
     ["Europa"]    = {Path = "Workspace.Planets.Europa",    PrimaryPart = "Center"},
     ["Pluto"]     = {Path = "Workspace.Planets.Pluto",     PrimaryPart = "Center"},
