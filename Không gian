@@ -1398,6 +1398,8 @@ if spawnPos then
     return nil
 end
 
+local runCustomTP
+
 local function runPlanetTP(planetName)
     if PlanetTPBusy then
         warn("[PlanetTP] Đang có chuyến TP khác chạy")
@@ -1521,7 +1523,7 @@ end
 end
 
 -- Custom TP dùng chung hệ thống Shuttle với Planet TP
-local function runCustomTP(target)
+runCustomTP = function(target)
     if PlanetTPBusy then
         warn("[CustomTP] Đang có chuyến TP khác chạy")
         return false
