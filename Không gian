@@ -1219,10 +1219,10 @@ local function planetTPExitShuttle(rocket)
     end
 
     -- Có chuyến tiếp theo: giữ nguyên Freeze
-    if PlanetTPQueuedPlanet then
-        print("[PlanetTP] Có chuyến tiếp theo, giữ Shuttle Freeze")
-        return true
-    end
+    if PlanetTPQueuedPlanet or PlanetTPQueuedCustomTarget then
+    print("[PlanetTP] Có chuyến tiếp theo, giữ Shuttle Freeze")
+    return true
+end
 
     -- Không có chuyến tiếp theo: nâng và giải phóng Freeze
     local currentPivot = rocket:GetPivot()
