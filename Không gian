@@ -77,6 +77,7 @@ local RocketConfig = _G.RocketConfig
 local CelestialBodies = {
     ["Sun"]       = {Path = "Workspace.Planets.Sun",       PrimaryPart = "Core"},
     ["Moon"]      = {Path = "Workspace.Planets.Moon",      PrimaryPart = "Center"},
+    ["ISS"]       = {Path = "Workspace.Planetoids.ISS",    PrimaryPart = "Skin"},
     ["Earth"]     = {Path = "Workspace.Planets.Earth",     PrimaryPart = "Center"},
     ["Jupiter"]   = {Path = "Workspace.Planets.Jupiter",   PrimaryPart = "Core"},
     ["Venus"]     = {Path = "Workspace.Planets.Venus",     PrimaryPart = "Center"},
@@ -1844,7 +1845,7 @@ Instance.new("UICorner", CustomESPBackButton).CornerRadius = UDim.new(0, 6)
 -- ================= PLANET TP UI =================
 
 local PlanetTPNames = {
-    "Sun", "Moon", "Earth", "Jupiter", "Venus",
+    "Sun", "Moon", "ISS", "Earth", "Jupiter", "Venus",
     "Mercury", "Uranus", "Neptune", "Saturn",
     "Gonggong", "Miranda", "Triton", "Mars",
     "Ganymede", "Europa", "Pluto", "Charon",
