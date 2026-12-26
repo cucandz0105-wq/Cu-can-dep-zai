@@ -89,6 +89,8 @@ local CelestialBodies = {
     ["Miranda"]   = {Path = "Workspace.Planets.Miranda",   PrimaryPart = "Center"},
     ["Triton"]    = {Path = "Workspace.Planets.Triton",    PrimaryPart = "Center"},
     ["Mars"]      = {Path = "Workspace.Planets.Mars",      PrimaryPart = "Center"},
+    ["Phobos"]    = {Path = "Workspace.Planetoids.Phobos", PrimaryPart = "Skin"},
+    ["Deimos"].   = {Path = "Workspace.Planetoids.Deimos", PrimaryPart = "Skin"},
     ["Ganymede"]  = {Path = "Workspace.Planets.Ganymede",  PrimaryPart = "Center"},
     ["Europa"]    = {Path = "Workspace.Planets.Europa",    PrimaryPart = "Center"},
     ["Pluto"]     = {Path = "Workspace.Planets.Pluto",     PrimaryPart = "Center"},
@@ -1847,7 +1849,7 @@ Instance.new("UICorner", CustomESPBackButton).CornerRadius = UDim.new(0, 6)
 local PlanetTPNames = {
     "Sun", "Moon", "ISS", "Earth", "Jupiter", "Venus",
     "Mercury", "Uranus", "Neptune", "Saturn",
-    "Gonggong", "Miranda", "Triton", "Mars",
+    "Gonggong", "Miranda", "Triton", "Mars", "Phobos", "Deimos",
     "Ganymede", "Europa", "Pluto", "Charon",
     "Titan", "Enceladus", "Callisto", "Io",
     "Haumea", "Icarus", "Makemake", "Eris", "Sedna",
