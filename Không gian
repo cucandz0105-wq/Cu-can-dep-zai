@@ -2396,7 +2396,11 @@ PlanetTPButton.MouseButton1Click:Connect(function()
 
     task.spawn(function()
         local success, err = pcall(function()
-            return runPlanetTP(SelectedPlanet)
+            if SelectedCustomTarget then
+    return runCustomTP(SelectedCustomTarget)
+else
+    return runPlanetTP(SelectedPlanet)
+            end
         end)
 
         if success and err == true then
