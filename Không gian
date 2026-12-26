@@ -1155,6 +1155,7 @@ end
 local PlanetTPBusy = false
 local PlanetTPReleaseToken = 0
 local PlanetTPQueuedPlanet = nil
+local PlanetTPQueuedCustomTarget = nil
 
 local function planetTPExitShuttle(rocket)
     if not isValidRocketModel(rocket) then
