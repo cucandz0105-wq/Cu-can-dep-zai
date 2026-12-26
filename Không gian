@@ -2135,11 +2135,14 @@ CustomTPResultsToggle.Parent = RightFrame
 Instance.new("UICorner", CustomTPResultsToggle).CornerRadius = UDim.new(0, 7)
 
 local function UpdateCustomTPLayout()
-    local resultsShown = CustomTPMode
-        and CustomTPResultsVisible
-        and CustomTPResults.Visible
+    local tpY = 80
 
-    local tpY = resultsShown and 268 or 120
+    if CustomTPMode then
+        local resultsShown = CustomTPResultsVisible
+            and CustomTPResults.Visible
+
+        tpY = resultsShown and 268 or 120
+    end
 
     PlanetTPButton.Position = UDim2.new(0, 0, 0, tpY)
 end
@@ -2166,7 +2169,8 @@ CustomTPModeButton.MouseButton1Click:Connect(function()
     CustomTPInput.Visible = CustomTPMode
     CustomTPResults.Visible = CustomTPMode
     CustomTPResultsToggle.Visible = CustomTPMode
-
+    UpdateCustomTPLayout()
+    
     if CustomTPMode then
         closePlanetDropdown()
     end
