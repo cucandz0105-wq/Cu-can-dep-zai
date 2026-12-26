@@ -1531,12 +1531,27 @@ else
     end
 end
 
+local function getKnownPlanetNameFromTarget(target)
+    local current = target
+
+    while current and current ~= Workspace do
+        if CelestialBodies[current.Name] then
+            return current.Name
+        end
+
+        current = current.Parent
+    end
+
+    return nil
+end
+
 -- Custom TP dùng chung hệ thống Shuttle với Planet TP
 runCustomTP = function(target)
 
-    local targetName = target and target.Name
-    local isKnownPlanet = targetName ~= nil
-        and CelestialBodies[targetName] ~= nil
+    local targetName = target
+    and getKnownPlanetNameFromTarget(target)
+
+local isKnownPlanet = targetName ~= nil
 
     if PlanetTPBusy then
         warn("[CustomTP] Đang có chuyến TP khác chạy")
@@ -1582,6 +1597,18 @@ runCustomTP = function(target)
             warn("[CustomTP] Chưa xác nhận được ghế")
             return false
         end
+
+-- Lưu tọa độ hành tinh trước khi rời đi
+local cachedPlanetDest = nil
+
+if isKnownPlanet then
+    cachedPlanetDest = getPlanetDestination(targetName)
+
+    if not cachedPlanetDest then
+        warn("[CustomTP] Chưa tải được tọa độ hành tinh:", targetName)
+        return false
+    end
+end
 
         -- Bước 2: Rời hành tinh hiện tại
         local currentPlanetPos = getCurrentPlanetPosition()
