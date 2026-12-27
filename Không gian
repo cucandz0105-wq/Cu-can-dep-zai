@@ -2313,34 +2313,30 @@ end)
 local CustomESPActive = false
 local CustomESPObjects = {}
 
--- Tìm object theo đường dẫn, không phân biệt hoa/thường
+-- Tìm object theo đường dẫn trong toàn bộ DataModel
 local function findCustomESPByPath(path)
     path = tostring(path or "")
-    path = string.gsub(path, "^%s*(.-)%s*$", "%1")
-    path = string.gsub(path, "^game%.", "")
+    path = path:match("^%s*(.-)%s*$")
 
     if path == "" then
         return nil
     end
 
+    path = path:gsub("^game%.", "")
+
     local parts = string.split(path, ".")
-    local current = workspace
-    local startIndex = 1
+    local current = game
 
-    if parts[1] and string.lower(parts[1]) == "workspace" then
-        startIndex = 2
-    end
-
-    for i = startIndex, #parts do
-        local wantedName = string.lower(parts[i])
+    for _, part in ipairs(parts) do
+        local wanted = part:lower()
         local found = nil
 
-        if wantedName == "" then
+        if wanted == "" then
             return nil
         end
 
         for _, child in ipairs(current:GetChildren()) do
-            if string.lower(child.Name) == wantedName then
+            if child.Name:lower() == wanted then
                 found = child
                 break
             end
@@ -2356,14 +2352,23 @@ local function findCustomESPByPath(path)
     return current
 end
 
--- Tìm tất cả object có tên trùng khớp
--- Tìm tất cả object có tên chứa từ khoá
+-- Tìm object trong toàn bộ DataModel phía client
 local function findCustomESPByName(name)
     local results = {}
-    local searchName = string.lower(name)
 
-    for _, obj in ipairs(workspace:GetDescendants()) do
-        if string.find(string.lower(obj.Name), searchName, 1, true) then
+    local searchName = string.lower(tostring(name or ""))
+
+    if searchName == "" then
+        return results
+    end
+
+    for _, obj in ipairs(game:GetDescendants()) do
+        if string.find(
+            string.lower(obj.Name),
+            searchName,
+            1,
+            true
+        ) then
             table.insert(results, obj)
         end
     end
