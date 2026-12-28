@@ -2486,7 +2486,7 @@ local function setCustomESPEnabled(enabled)
         or Color3.fromRGB(180, 50, 50)
 end
 
--- Tự kiểm tra và phục hồi Custom ESP
+-- Tự kiểm tra ESP cũ và tìm mục tiêu mới
 local function refreshCustomESP()
     if not CustomESPActive then
         return
@@ -2494,6 +2494,7 @@ local function refreshCustomESP()
 
     local needsRefresh = false
 
+    -- Kiểm tra ESP hiện tại có bị mất không
     for _, espObject in ipairs(CustomESPObjects) do
         if not espObject or not espObject.Parent then
             needsRefresh = true
@@ -2501,6 +2502,31 @@ local function refreshCustomESP()
         end
     end
 
+    -- Quét lại Workspace để tìm mục tiêu mới
+    for _, entry in ipairs(SavedCustomESP) do
+        local results = {}
+
+        if string.find(entry.Name, ".", 1, true) then
+            -- Tìm theo đường dẫn
+            local obj = findCustomESPByPath(entry.Name)
+
+            if obj then
+                table.insert(results, obj)
+            end
+        else
+            -- Tìm theo tên
+            results = findCustomESPByName(entry.Name)
+        end
+
+        for _, obj in ipairs(results) do
+            if obj and obj.Parent and not table.find(entry.Objects, obj) then
+                table.insert(entry.Objects, obj)
+                needsRefresh = true
+            end
+        end
+    end
+
+    -- Chỉ tạo lại ESP khi có mục tiêu mới hoặc ESP cũ bị mất
     if needsRefresh then
         setCustomESPEnabled(true)
     end
