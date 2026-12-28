@@ -4352,6 +4352,49 @@ FlashButton.MouseButton1Click:Connect(function()
     end
 end)
 
+-- ================= ARTIFACT AUTO FARM =================
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ArtifactEvent = ReplicatedStorage
+    :WaitForChild("Events")
+    :WaitForChild("ArtifactEvent")
+
+RocketConfig.ArtifactFarmEnabled = false
+
+local function updateArtifactUI()
+    if RocketConfig.ArtifactFarmEnabled then
+        ArtifactButton.Text = "Artifact: ON"
+        ArtifactButton.BackgroundColor3 = Color3.fromRGB(50, 180, 100)
+    else
+        ArtifactButton.Text = "Artifact: OFF"
+        ArtifactButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+    end
+end
+
+ArtifactButton.MouseButton1Click:Connect(function()
+    RocketConfig.ArtifactFarmEnabled =
+        not RocketConfig.ArtifactFarmEnabled
+
+    updateArtifactUI()
+end)
+
+updateArtifactUI()
+
+-- AUTO FARM LOOP
+task.spawn(function()
+    while task.wait(1) do
+        if RocketConfig.ArtifactFarmEnabled then
+            ArtifactEvent:FireServer(
+                "endDrilling",
+                {
+                    status = true
+                }
+            )
+        end
+    end
+end)
+
 local function updateRemoteBombUI()
     if RocketConfig.RemoteBombActive then
         RemoteBombToggleBtn.Text = "Remote Bomb: ON"
