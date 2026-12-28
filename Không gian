@@ -1618,17 +1618,31 @@ CustomESPTabButton.ZIndex = 4
 CustomESPTabButton.Parent = LeftFrame
 Instance.new("UICorner", CustomESPTabButton).CornerRadius = UDim.new(0, 6)
 
+-- ================= VACUUM + ARTIFACT BUTTONS =================
+
 local FlashButton = Instance.new("TextButton")
-FlashButton.Size = UDim2.new(1, 0, 0, 32)
+FlashButton.Size = UDim2.new(0.5, -3, 0, 32)
 FlashButton.Position = UDim2.new(0, 0, 0, 116)
 FlashButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
-FlashButton.Text = "Smart Vacuum (Dig): OFF"
+FlashButton.Text = "Smart Vacuum: OFF"
 FlashButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 FlashButton.Font = Enum.Font.SourceSansBold
-FlashButton.TextSize = 13
+FlashButton.TextSize = 12
 FlashButton.ZIndex = 4
 FlashButton.Parent = LeftFrame
 Instance.new("UICorner", FlashButton).CornerRadius = UDim.new(0, 6)
+
+local ArtifactButton = Instance.new("TextButton")
+ArtifactButton.Size = UDim2.new(0.5, -3, 0, 32)
+ArtifactButton.Position = UDim2.new(0.5, 3, 0, 116)
+ArtifactButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+ArtifactButton.Text = "Artifact Farm: OFF"
+ArtifactButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ArtifactButton.Font = Enum.Font.SourceSansBold
+ArtifactButton.TextSize = 12
+ArtifactButton.ZIndex = 4
+ArtifactButton.Parent = LeftFrame
+Instance.new("UICorner", ArtifactButton).CornerRadius = UDim.new(0, 6)
 
 local ShipTPButton = Instance.new("TextButton")
 ShipTPButton.Name = "ShipTPButton"
