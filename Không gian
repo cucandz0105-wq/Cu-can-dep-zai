@@ -4319,7 +4319,7 @@ end)
 
 FlashButton.MouseButton1Click:Connect(function()
     RocketConfig.VacuumEnabled = not RocketConfig.VacuumEnabled
-    FlashButton.Text = RocketConfig.VacuumEnabled and "Smart Vacuum: ON" or "Smart Vacuum (Dig): OFF"
+    FlashButton.Text = RocketConfig.VacuumEnabled and "Smart Vacuum: ON" or "Smart Vacuum: OFF"
     FlashButton.BackgroundColor3 = RocketConfig.VacuumEnabled and Color3.fromRGB(50, 180, 100) or Color3.fromRGB(180, 50, 50)
 
     if RocketConfig.VacuumEnabled then
