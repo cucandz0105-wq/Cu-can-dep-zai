@@ -2486,6 +2486,36 @@ local function setCustomESPEnabled(enabled)
         or Color3.fromRGB(180, 50, 50)
 end
 
+-- Tự kiểm tra và phục hồi Custom ESP
+local function refreshCustomESP()
+    if not CustomESPActive then
+        return
+    end
+
+    local needsRefresh = false
+
+    for _, espObject in ipairs(CustomESPObjects) do
+        if not espObject or not espObject.Parent then
+            needsRefresh = true
+            break
+        end
+    end
+
+    if needsRefresh then
+        setCustomESPEnabled(true)
+    end
+end
+
+task.spawn(function()
+    while true do
+        task.wait(2)
+
+        if CustomESPActive then
+            refreshCustomESP()
+        end
+    end
+end)
+
 -- Tạo một mục ESP đã lưu
 local function saveCustomESP(displayName, objects)
     local entry = {
