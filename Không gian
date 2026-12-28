@@ -2486,49 +2486,87 @@ local function setCustomESPEnabled(enabled)
         or Color3.fromRGB(180, 50, 50)
 end
 
--- Tự kiểm tra ESP cũ và tìm mục tiêu mới
+-- Tự quét mục tiêu mới và thử lại ESP chưa được tạo
 local function refreshCustomESP()
     if not CustomESPActive then
         return
     end
 
-    local needsRefresh = false
-
-    -- Kiểm tra ESP hiện tại có bị mất không
-    for _, espObject in ipairs(CustomESPObjects) do
-        if not espObject or not espObject.Parent then
-            needsRefresh = true
-            break
-        end
-    end
-
-    -- Quét lại Workspace để tìm mục tiêu mới
     for _, entry in ipairs(SavedCustomESP) do
         local results = {}
 
         if string.find(entry.Name, ".", 1, true) then
-            -- Tìm theo đường dẫn
             local obj = findCustomESPByPath(entry.Name)
 
             if obj then
                 table.insert(results, obj)
             end
         else
-            -- Tìm theo tên
             results = findCustomESPByName(entry.Name)
         end
 
+        -- Lưu mục tiêu mới
         for _, obj in ipairs(results) do
-            if obj and obj.Parent and not table.find(entry.Objects, obj) then
+            if obj and obj.Parent
+                and not table.find(entry.Objects, obj) then
+
                 table.insert(entry.Objects, obj)
-                needsRefresh = true
             end
         end
-    end
 
-    -- Chỉ tạo lại ESP khi có mục tiêu mới hoặc ESP cũ bị mất
-    if needsRefresh then
-        setCustomESPEnabled(true)
+        -- Thử tạo ESP cho những mục tiêu chưa có ESP
+        for _, obj in ipairs(entry.Objects) do
+            if obj and obj.Parent then
+                local adornee = obj
+
+                if not obj:IsA("BasePart")
+                    and not obj:IsA("Model") then
+
+                    adornee =
+                        obj:FindFirstChildWhichIsA("BasePart", true)
+                        or obj:FindFirstChildWhichIsA("Model", true)
+                end
+
+                if adornee then
+                    local hasHighlight = false
+                    local hasBillboard = false
+
+                    for _, esp in ipairs(CustomESPObjects) do
+                        if esp and esp.Parent
+                            and esp.Adornee == adornee then
+
+                            if esp:IsA("Highlight") then
+                                hasHighlight = true
+                            elseif esp:IsA("BillboardGui") then
+                                hasBillboard = true
+                            end
+                        end
+                    end
+
+                    if not hasHighlight or not hasBillboard then
+                        -- Xóa bộ ESP còn sót nếu chỉ có một phần
+                        for _, esp in ipairs(CustomESPObjects) do
+                            if esp and esp.Parent
+                                and esp.Adornee == adornee then
+
+                                esp:Destroy()
+                            end
+                        end
+
+                        local oldCount = #CustomESPObjects
+
+                        createCustomESP(obj)
+
+                        for i = oldCount + 1, #CustomESPObjects do
+                            table.insert(
+                                entry.ESPObjects,
+                                CustomESPObjects[i]
+                            )
+                        end
+                    end
+                end
+            end
+        end
     end
 end
 
