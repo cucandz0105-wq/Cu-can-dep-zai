@@ -776,7 +776,7 @@ local function getPlanetDestination(planetName)
     elseif planetName == "Planet X" then
         H = 350
     elseif planetName == "Sedna" then
-        H = 60
+        H = 30
     elseif planetName == "Phobos" or
            planetName == "Deimos" then
         H = 80
