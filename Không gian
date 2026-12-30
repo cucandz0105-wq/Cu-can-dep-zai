@@ -4307,100 +4307,119 @@ local function runSednaFarm(btn, rocket)
             -- Fire Prompt co retry: pcall thanh cong chi co nghia la ham khong nem loi,
             -- KHONG dam bao game/server da nhan tuong tac. Khong danh dau Artifact xong
             -- chi sau mot lan goi; neu van con va Prompt van bat thi thu lai cung muc tieu.
+            -- Fire Prompt: 2 luot, moi luot toi da 6 lan thu.
             local promptConfirmed = false
             local promptFiredAtLeastOnce = false
-            local maxPromptAttempts = 6
+            local attemptsPerRound = 6
+            local maxPromptRounds = 2
+            local totalPromptAttempts = 0
+
             local artifactsFolder = getSednaModel()
             artifactsFolder = artifactsFolder and artifactsFolder:FindFirstChild("Artifacts")
 
-            for promptAttempt = 1, maxPromptAttempts do
-                if not _G.AutoFarmUmbriel then break end
+            for promptRound = 1, maxPromptRounds do
+                if not _G.AutoFarmUmbriel or promptConfirmed then break end
 
-                local artifactStillPresent = artifact
-                    and artifact.Parent
-                    and artifactsFolder
-                    and artifact:IsDescendantOf(artifactsFolder)
+                for promptAttempt = 1, attemptsPerRound do
+                    if not _G.AutoFarmUmbriel or promptConfirmed then break end
 
-                if not artifactStillPresent then
-                    -- Artifact da bi game go bo khoi Sedna.Artifacts.
-                    promptConfirmed = true
-                    break
-                end
+                    local artifactStillPresent = artifact
+                        and artifact.Parent
+                        and artifactsFolder
+                        and artifact:IsDescendantOf(artifactsFolder)
 
-                -- Prompt co the bi thay/recreate sau khi game cap nhat trang thai.
-                if not prompt or not prompt.Parent then
-                    prompt = artifact:FindFirstChild("PPrompt", true)
-                end
-
-                if prompt and prompt.Parent and prompt:IsA("ProximityPrompt") then
-                    if not prompt.Enabled then
-                        -- Chi xem la xac nhan neu truoc do script da gui tuong tac.
-                        if promptFiredAtLeastOnce then
-                            promptConfirmed = true
-                            break
-                        end
-                        -- Prompt co the dang trong luc game cap nhat; doi roi tim lai.
-                        task.wait(0.4)
-                        local refreshedPrompt = findSednaPromptNearArtifact(
-                            artifact, adornee, artifactPos
-                        )
-                        if refreshedPrompt then
-                            prompt = refreshedPrompt
-                        end
-                    elseif type(fireproximityprompt) == "function" then
-                        setFarmButtonVisual(btn, true, string.format(
-                            "Farm Sedna: Fire Prompt (%d/%d) - Artifact %d/4...",
-                            promptAttempt, maxPromptAttempts, completed + 1
-                        ))
-
-                        local ok = pcall(function()
-                            fireproximityprompt(prompt)
-                        end)
-                        if ok then
-                            promptFiredAtLeastOnce = true
-                        end
-
-                        -- Cho game/server xu ly truoc khi kiem tra va thu lai.
-                        task.wait(0.7)
-
-                        local stillInFolder = artifact.Parent
-                            and artifactsFolder
-                            and artifact:IsDescendantOf(artifactsFolder)
-                        if not stillInFolder or not prompt.Parent
-                            or (promptFiredAtLeastOnce and not prompt.Enabled) then
-                            promptConfirmed = true
-                            break
-                        end
-                    else
-                        setFarmButtonVisual(btn, true,
-                            "Farm Sedna: Không có fireproximityprompt; chưa đánh dấu Artifact hoàn tất..."
-                        )
+                    if not artifactStillPresent then
+                        promptConfirmed = true
                         break
                     end
-                else
-                    setFarmButtonVisual(btn, true, string.format(
-                        "Farm Sedna: Đang chờ Prompt (%d/%d)...",
-                        promptAttempt, maxPromptAttempts
-                    ))
-                    task.wait(0.4)
+
+                    if not prompt or not prompt.Parent then
+                        prompt = artifact:FindFirstChild("PPrompt", true)
+                    end
+
+                    if prompt and prompt.Parent and prompt:IsA("ProximityPrompt") then
+                        if not prompt.Enabled then
+                            if promptFiredAtLeastOnce then
+                                promptConfirmed = true
+                                break
+                            end
+
+                            task.wait(0.4)
+                            local refreshedPrompt = findSednaPromptNearArtifact(
+                                artifact, adornee, artifactPos
+                            )
+                            if refreshedPrompt then
+                                prompt = refreshedPrompt
+                            end
+
+                        elseif type(fireproximityprompt) == "function" then
+                            totalPromptAttempts += 1
+
+                            setFarmButtonVisual(btn, true, string.format(
+                                "Farm Sedna: Lượt %d/2 - Thử %d/6 | Artifact %d/4...",
+                                promptRound, promptAttempt, completed + 1
+                            ))
+
+                            local ok = pcall(function()
+                                fireproximityprompt(prompt)
+                            end)
+
+                            if ok then
+                                promptFiredAtLeastOnce = true
+                            end
+
+                            task.wait(0.7)
+
+                            local stillInFolder = artifact.Parent
+                                and artifactsFolder
+                                and artifact:IsDescendantOf(artifactsFolder)
+
+                            if not stillInFolder or not prompt.Parent
+                                or (promptFiredAtLeastOnce and not prompt.Enabled) then
+                                promptConfirmed = true
+                                break
+                            end
+                        else
+                            setFarmButtonVisual(btn, true,
+                                "Farm Sedna: Không có fireproximityprompt..."
+                            )
+                            task.wait(0.4)
+                        end
+                    else
+                        setFarmButtonVisual(btn, true, string.format(
+                            "Farm Sedna: Đang chờ Prompt - lượt %d/2 (%d/6)...",
+                            promptRound, promptAttempt
+                        ))
+                        task.wait(0.4)
+                    end
+                end
+
+                if not promptConfirmed and promptRound < maxPromptRounds
+                    and _G.AutoFarmUmbriel then
+                    setFarmButtonVisual(btn, true,
+                        "Farm Sedna: Hết lượt 1, chờ thử lượt 2..."
+                    )
+                    task.wait(1.5)
                 end
             end
 
             if promptConfirmed then
-                -- Chi dem/bo qua muc tieu khi co dau hieu game da xu ly:
-                -- Artifact bi go khoi Folder hoac Prompt bi tat/bi go sau khi fire.
                 processedArtifacts[artifact] = true
                 processedArtifacts[artifact.Name] = true
                 completed += 1
                 task.wait(3)
-            else
-                -- Khong ghi vao processedArtifacts va khong tang completed.
-                -- Vong farm tiep theo se chon lai chinh Artifact nay de thu fire tiep.
+
+            elseif _G.AutoFarmUmbriel then
+                -- Het 2 luot x 6 lan: bo qua nhung van tinh vao 4/4.
+                processedArtifacts[artifact] = true
+                processedArtifacts[artifact.Name] = true
+                completed += 1
+
                 setFarmButtonVisual(btn, true, string.format(
-                    "Farm Sedna: Prompt chưa xác nhận (%d lần); sẽ thử lại Artifact này (%d/4)...",
-                    maxPromptAttempts, completed
+                    "Farm Sedna: Bỏ qua Artifact sau 2 lượt x 6 lần | %d/4...",
+                    completed
                 ))
-                task.wait(1)
+                task.wait(0.8)
             end
         end
 
