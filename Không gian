@@ -4168,6 +4168,15 @@ local function equipSednaDrill()
 end
 
 local function runSednaFarm(btn, rocket)
+    local sednaSupportFollowConn = nil
+
+    local function stopSednaSupportFollow()
+        if sednaSupportFollowConn then
+            sednaSupportFollowConn:Disconnect()
+            sednaSupportFollowConn = nil
+        end
+    end
+    
     while _G.AutoFarmUmbriel do
         if not isValidRocketModel(rocket) then
             rocket = waitForFarmRocket(btn)
