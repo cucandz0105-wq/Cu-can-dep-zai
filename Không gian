@@ -4395,7 +4395,13 @@ local function runSednaFarm(btn, rocket)
                         break
                     end
 
-                    if not prompt or not prompt.Parent then
+                    local refreshedPrompt = findSednaPromptNearArtifact(
+                            artifact, adornee, artifactPos
+                          )
+
+                    if refreshedPrompt then
+                        prompt = refreshedPrompt
+                    elseif not prompt or not prompt.Parent then
                         prompt = artifact:FindFirstChild("PPrompt", true)
                     end
 
