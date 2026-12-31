@@ -4401,18 +4401,15 @@ local function runSednaFarm(btn, rocket)
 
                     if prompt and prompt.Parent and prompt:IsA("ProximityPrompt") then
                         if not prompt.Enabled then
-                            if promptFiredAtLeastOnce then
-                                promptConfirmed = true
-                                break
-                            end
+                   local refreshedPrompt = findSednaPromptNearArtifact(
+                        artifact, adornee, artifactPos
+                      )
 
-                            task.wait(0.4)
-                            local refreshedPrompt = findSednaPromptNearArtifact(
-                                artifact, adornee, artifactPos
-                            )
-                            if refreshedPrompt then
-                                prompt = refreshedPrompt
-                            end
+                        if refreshedPrompt then
+                         prompt = refreshedPrompt
+                    end
+
+                         task.wait(0.4)
 
                         elseif type(fireproximityprompt) == "function" then
                             totalPromptAttempts += 1
@@ -4436,10 +4433,9 @@ local function runSednaFarm(btn, rocket)
                                 and artifactsFolder
                                 and artifact:IsDescendantOf(artifactsFolder)
 
-                            if not stillInFolder or not prompt.Parent
-                                or (promptFiredAtLeastOnce and not prompt.Enabled) then
-                                promptConfirmed = true
-                                break
+                            if not stillInFolder or not prompt.Parent then
+                               promptConfirmed = true
+                               break
                             end
                         else
                             setFarmButtonVisual(btn, true,
