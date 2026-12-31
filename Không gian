@@ -4265,6 +4265,32 @@ local function runSednaFarm(btn, rocket)
             task.wait(1)
             continue
         end
+        
+                -- Bat platform va theo doi HRP lien tuc trong suot qua trinh farm.
+        stopSednaSupportFollow()
+
+        local supportChar = LocalPlayer.Character
+        local supportHrp = supportChar
+            and supportChar:FindFirstChild("HumanoidRootPart")
+
+        if supportHrp then
+            updateSupportPart(supportHrp.Position)
+        end
+
+        sednaSupportFollowConn = RunService.Heartbeat:Connect(function()
+            if not _G.AutoFarmUmbriel then
+                stopSednaSupportFollow()
+                return
+            end
+
+            local currentChar = LocalPlayer.Character
+            local currentHrp = currentChar
+                and currentChar:FindFirstChild("HumanoidRootPart")
+
+            if currentHrp then
+                updateSupportPart(currentHrp.Position)
+            end
+        end)
 
         local completed = 0
         local processedArtifacts = {}
