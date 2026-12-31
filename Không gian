@@ -4462,6 +4462,7 @@ local function runSednaFarm(btn, rocket)
         if completed < 4 then break end
 
         setFarmButtonVisual(btn, true, "Farm Sedna: Đủ 4 Artifact, đang lên Shuttle về Earth...")
+        stopSednaSupportFollow()
         turnOffSupportPart()
         Api.setCharNoclip(false)
 
