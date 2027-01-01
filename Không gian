@@ -4201,10 +4201,15 @@ local function runSednaFarm(btn, rocket)
         end
         if not _G.AutoFarmUmbriel then break end
         if not boarded then
-            rocket = waitForFarmRocket(btn)
-            if not rocket or not _G.AutoFarmUmbriel then break end
-            continue
-        end
+    setFarmButtonVisual(btn, true, "Farm Sedna: Không lên được Shuttle sau 3 lần, đang reset...")
+
+    local newChar = resetCharacterAndWaitRespawn()
+    if not newChar or not _G.AutoFarmUmbriel then break end
+
+    rocket = waitForFarmRocket(btn)
+    if not rocket or not _G.AutoFarmUmbriel then break end
+    continue
+end
 
         Api.leavePlanetAway(rocket, Api.getEarthPos())
         if not _G.AutoFarmUmbriel then break end
@@ -4306,6 +4311,10 @@ local function runSednaFarm(btn, rocket)
 
         local completed = 0
         local processedArtifacts = {}
+
+        local noArtifactSince = nil
+        local resetForMissingArtifact = false
+
         while _G.AutoFarmUmbriel and completed < 4 do
             if not equipSednaDrill() then
                 setFarmButtonVisual(btn, true, "Farm Sedna: Không tìm thấy Tool 'Drill' trong Backpack...")
@@ -4318,13 +4327,23 @@ local function runSednaFarm(btn, rocket)
             local artifact, adornee, artifactPos, artifactCount, promptCount =
                 findNearestSednaArtifact(processedArtifacts)
             if not artifact or not adornee or not artifactPos then
-                setFarmButtonVisual(btn, true, string.format(
-                    "Farm Sedna: Chưa thấy Artifact khả dụng (MeshPart=%d, Prompt=%d) | %d/4...",
-                    artifactCount or 0, promptCount or 0, completed
-                ))
-                task.wait(0.75)
-                continue
-            end
+    noArtifactSince = noArtifactSince or os.clock()
+
+    if os.clock() - noArtifactSince >= 20 then
+        setFarmButtonVisual(btn, true, "Farm Sedna: Không phát hiện Artifact trong 20 giây, đang reset...")
+        resetForMissingArtifact = true
+        break
+    end
+
+    setFarmButtonVisual(btn, true, string.format(
+        "Farm Sedna: Chưa thấy Artifact khả dụng (MeshPart=%d, Prompt=%d) | %d/4...",
+        artifactCount or 0, promptCount or 0, completed
+    ))
+    task.wait(0.75)
+    continue
+end
+
+noArtifactSince = nil
 
             setFarmButtonVisual(btn, true, string.format(
                 "Farm Sedna: Đang bay tới Artifact (%d/4)...", completed + 1
@@ -4488,6 +4507,17 @@ local function runSednaFarm(btn, rocket)
         end
 
         if not _G.AutoFarmUmbriel then break end
+        if resetForMissingArtifact then
+    stopSednaSupportFollow()
+    Api.setCharNoclip(false)
+
+    local newChar = resetCharacterAndWaitRespawn()
+    if not newChar or not _G.AutoFarmUmbriel then break end
+
+    rocket = waitForFarmRocket(btn)
+    if not rocket or not _G.AutoFarmUmbriel then break end
+    continue
+end
         if completed < 4 then break end
 
         setFarmButtonVisual(btn, true, "Farm Sedna: Đủ 4 Artifact, đang lên Shuttle về Earth...")
@@ -4506,11 +4536,16 @@ local function runSednaFarm(btn, rocket)
             task.wait(1)
         end
         if not _G.AutoFarmUmbriel then break end
-        if not returnBoarded then
-            setFarmButtonVisual(btn, true, "Farm Sedna: Chưa lên được Shuttle để về Earth...")
-            task.wait(1)
-            continue
-        end
+if not returnBoarded then
+    setFarmButtonVisual(btn, true, "Farm Sedna: Không lên được Shuttle về Earth sau 3 lần, đang reset...")
+
+    local newChar = resetCharacterAndWaitRespawn()
+    if not newChar or not _G.AutoFarmUmbriel then break end
+
+    rocket = waitForFarmRocket(btn)
+    if not rocket or not _G.AutoFarmUmbriel then break end
+    continue
+end
 
         local sednaModel = getSednaModel()
         local sednaPos = sednaModel and (
